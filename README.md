@@ -1,4 +1,4 @@
-# Tride Web — Tride 0.20.0
+# Tride Web — Tride 0.21.0
 
 Plays Tride scenes (`.trd`) in a web page: `<tride-scene>` is one HTML tag on top of the Tride runtime
 (WASM) and the Filament renderer (WebGL2) — the same player that draws the Tride Editor viewport. A scene
@@ -7,7 +7,7 @@ is built in Tride Editor ([tride-editor](https://github.com/trideapp/tride-edito
 show.
 
 This repository is generated from the Tride source repository: one commit per release, changes are not
-accepted here; questions and bugs: support@tride.ws. Licence — `LICENSE` (Tride Players Licence 1.2); third-party
+accepted here; questions and bugs: support@tride.ws. Licence — `LICENSE` (Tride Players Licence 1.3); third-party
 components and their licences — `THIRD_PARTY_NOTICES.md`; which build this release is — `SNAPSHOT.md`;
 what changed — `CHANGELOG.md`.
 
@@ -15,8 +15,9 @@ what changed — `CHANGELOG.md`.
 
 | | |
 |---|---|
-| Releases | The npm package `@trideapp/web` 0.20.0 as a `.tgz` file: the module, the runtime's WASM (full and lite), Filament, the environments |
-| GitHub Packages | The same package in the npm registry of this repository — to install by name, with a GitHub token |
+| npmjs.com | The npm package `@trideapp/web` 0.21.0: the module, the runtime's WASM (full and lite), Filament, the environments — `npm install @trideapp/web`, no account or token |
+| Releases | The same package as a `.tgz` file |
+| GitHub Packages | The same package in the npm registry of this repository — with a GitHub token |
 | `index.html`, `embed.html` | A ready static site — the pages below |
 | `tride-web/`, `filament/`, `ibl/` | The library for the site: the module with the runtime's two WASM files, Filament, the built-in environments |
 
@@ -39,10 +40,16 @@ secure context).
 
 ## In your project
 
-Take `trideapp-web-0.20.0.tgz` from Releases and install it — no account, no token:
+Install it from npm — no account, no token, no `.npmrc`:
 
 ```bash
-npm install ./trideapp-web-0.20.0.tgz
+npm install @trideapp/web
+```
+
+Or take `trideapp-web-0.21.0.tgz` from Releases — the same file — and install it:
+
+```bash
+npm install ./trideapp-web-0.21.0.tgz
 ```
 
 Or by name from GitHub Packages: npm asks it for a token even for a public package — a GitHub token
@@ -54,7 +61,7 @@ Or by name from GitHub Packages: npm asks it for a token even for a public packa
 ```
 
 ```bash
-npm install @trideapp/web@0.20.0
+npm install @trideapp/web@0.21.0
 ```
 
 Serve `filament/` and `ibl/` from the package (`node_modules/@trideapp/web/`) as static files of the

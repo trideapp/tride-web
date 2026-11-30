@@ -1,7 +1,6 @@
 # Changelog
 
-## v0.20.0 — 2026-11-27
+## v0.21.0 — 2026-11-29
 
-- `setLogLevel(level)` (`'off'`, `'error'`, `'warning'` by default, `'info'`, `'debug'`) sets how much Tride writes to the page's console, `setLogHandler(fn)` takes the lines instead, and `localStorage.setItem('tride-log-level', 'debug')` raises the level for 60 seconds without changing code. A playing scene writes no line at any level. The runtime's notices are written once and reach `onProblem` and `tride-problem` with code `core.notice`.
-- A log handler set with `setLogHandler` that throws no longer fails a scene load or stops a playing scene: that line goes to the console instead, with one console error saying the handler threw, and every runtime notice still reaches `onProblem`.
-- A page that calls `pause()` from a handler of the scene itself (a state change, an event, an input change) now stops the scene: before, the running loop asked for its next frame after the handler and kept playing, with `isPlaying` still true.
+- `@trideapp/web` is on npmjs.com: `npm install @trideapp/web` is all a project needs, with no account, no token and no `.npmrc`. If your project's `.npmrc` points `@trideapp` at GitHub Packages only for this package, you can remove that line and its token. The same package, byte for byte, also stays on GitHub Packages and as the `.tgz` in Releases.
+- The players now come under the Tride Players Licence 1.3: your product's public source repository may hold the player files changed or not, and public mirrors and your organisation's repository proxy may keep and serve unchanged copies of what Tride publishes. Everything else is as in 1.2; see `LICENSE`.
