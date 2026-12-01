@@ -1565,6 +1565,10 @@ declare class ScenePlayer {
     private sized;
     /** The open frame session (`beginFrames`); `null` = none. */
     private openFrames;
+    /** A standing scene's frame for the host's changes is on its way (`showHostChange`). */
+    private hostFrameQueued;
+    /** That frame's own tick is running: a change its handlers make waits for an animation frame. */
+    private inHostFrame;
     private readonly eventHandlers;
     private readonly stateHandlers;
     private readonly inputHandlers;
@@ -1664,6 +1668,20 @@ declare class ScenePlayer {
      * `renderNow({ neverSkip: true })` paints it.
      */
     tick(dtSec: number): boolean;
+    /** `tick` painting with `options`; a step shows the host's changes so far (`showHostChange`). */
+    private step;
+    /**
+     * A host change — an input, a batch, a trigger, the size, the density, the render knobs — on a
+     * standing scene (the loop not running): it draws nothing by itself, so one frame shows the
+     * change, as a paused editor preview does — a tick with no time passing (the writes land, the
+     * state machine takes a trigger), painted though Filament may ask to skip it (a resize has
+     * cleared the canvas). The changes of one task are one frame, at the end of the task (a
+     * microtask: before the browser shows the canvas a resize cleared); a `tick` or `advance` of
+     * the host's own in that task shows them and takes its place. A change a handler of that tick
+     * makes waits for the next animation frame, so handlers that answer each other never hold the
+     * page. Playing, inside a frame session (its host steps the scene), disposed: nothing.
+     */
+    private showHostChange;
 
     advance(scriptJson: string): {
         readonly stopped: {
@@ -1710,7 +1728,9 @@ declare class ScenePlayer {
      * unless `neverSkip` is set, which paints it.
      */
     renderNow(options?: RenderOptions_2): boolean;
+    /** Write input `name` for the next tick; a standing scene shows it in one frame. */
     setBinding(name: string, value: BindingValue_2): void;
+    /** Fire trigger `name` for the next tick; a standing scene shows it in one frame. */
     trigger(name: string): void;
 
     getInputs(): InputsSnapshot_2;
@@ -2161,8 +2181,16 @@ export declare class TrideScene {
      * unless `neverSkip` is set, which paints it.
      */
     renderNow(options?: RenderOptions): boolean;
+    /**
+     * Write input `name` for the next tick. Throws, nothing written, while no scene is loaded (before
+     * `load` resolves, during another `load`, after `dispose`) — as `setInputs` does; the element
+     * queues such calls instead.
+     */
     setInput(name: string, value: BindingValue): void;
+    /** Fire trigger `name` for the next tick. Throws, nothing fired, while no scene is loaded. */
     trigger(name: string): void;
+    /** A write with no scene to take it is refused aloud: the player would drop it without a word. */
+    private requireLoaded;
 
     getInputs(): InputsSnapshot;
 
@@ -2205,8 +2233,8 @@ export declare class TrideScene {
      * exactly, whatever the canvas' CSS size, a CSS `transform` on it and the screen's density;
      * `pixelsPerPoint` (1 by default) is how many of them make a point of pixelation. It stays
      * through `resize`, `load` and a restored context until `setRenderSize(null)`, which sizes the
-     * buffer as `resize()` does. The camera's aspect is `width / height`. Works before `load`; draws
-     * nothing by itself (the next `tick` or `renderNow` paints at the new size). The layout is not
+     * buffer as `resize()` does. The camera's aspect is `width / height`. Works before `load`; a
+     * playing scene paints its next frame at the new size, a standing one one frame. The layout is not
      * read: a canvas with no CSS size of its own changes its box with the buffer, and `resize()`
      * tells the scene the new box, for the pointer.
      *
@@ -2422,7 +2450,13 @@ export declare class TrideSceneElement extends ElementBase {
     get sceneRenderSettings(): SceneRenderSettings | null;
     /** The attribute as a number: `null` without it, `NaN` for one that is no number. */
     private requestedFps;
+    /**
+     * Start the scene's clock. `tride-play` fires when the status becomes `playing` (not again on a
+     * playing scene); under the `paused` attribute nothing starts — it wins — and a `tride-problem`
+     * says so.
+     */
     play(): void;
+    /** Stop the scene's clock; `tride-pause` fires when the status becomes `paused`. */
     pause(): void;
     /**
      * Write the scene's input `name`. Before the scene is ready the call waits and is applied, in

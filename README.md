@@ -1,4 +1,4 @@
-# Tride Web — Tride 0.21.0
+# Tride Web — Tride 0.22.0
 
 Plays Tride scenes (`.trd`) in a web page: `<tride-scene>` is one HTML tag on top of the Tride runtime
 (WASM) and the Filament renderer (WebGL2) — the same player that draws the Tride Editor viewport. A scene
@@ -15,7 +15,7 @@ what changed — `CHANGELOG.md`.
 
 | | |
 |---|---|
-| npmjs.com | The npm package `@trideapp/web` 0.21.0: the module, the runtime's WASM (full and lite), Filament, the environments — `npm install @trideapp/web`, no account or token |
+| npmjs.com | The npm package `@trideapp/web` 0.22.0: the module, the runtime's WASM (full and lite), Filament, the environments — `npm install @trideapp/web`, no account or token |
 | Releases | The same package as a `.tgz` file |
 | GitHub Packages | The same package in the npm registry of this repository — with a GitHub token |
 | `index.html`, `embed.html` | A ready static site — the pages below |
@@ -46,10 +46,10 @@ Install it from npm — no account, no token, no `.npmrc`:
 npm install @trideapp/web
 ```
 
-Or take `trideapp-web-0.21.0.tgz` from Releases — the same file — and install it:
+Or take `trideapp-web-0.22.0.tgz` from Releases — the same file — and install it:
 
 ```bash
-npm install ./trideapp-web-0.21.0.tgz
+npm install ./trideapp-web-0.22.0.tgz
 ```
 
 Or by name from GitHub Packages: npm asks it for a token even for a public package — a GitHub token
@@ -61,7 +61,7 @@ Or by name from GitHub Packages: npm asks it for a token even for a public packa
 ```
 
 ```bash
-npm install @trideapp/web@0.21.0
+npm install @trideapp/web@0.22.0
 ```
 
 Serve `filament/` and `ibl/` from the package (`node_modules/@trideapp/web/`) as static files of the
@@ -137,8 +137,26 @@ Methods: `setInput(name, value)`, `trigger(name)`, `availableBindings()`, `play(
 `detachAudio(input?)`, `setRenderOverrides(knobs)`, `clearRenderOverrides()`, `reload()`, `dispose()`; `scene` is the `TrideScene` under the tag
 (`layerStates()`, `pick(x, y)`, `boundInputs()` and so on), `status` is one of `idle`, `loading`,
 `ready`, `playing`, `paused`, `error`. `setInput` and `trigger` called before the scene is ready wait for it and are applied,
-in order, right after `tride-ready` (one the scene refuses is then a `tride-problem`); `advance` cannot
-wait and returns `null` while there is no scene.
+in order, right after `tride-ready` (one the scene refuses is then a `tride-problem`; from `tride-ready` on, a
+refusal throws); `advance` cannot wait and returns `null` while there is no scene.
+
+**Order of calls and the first frame.** Add the event listeners before setting `src`: the scene's first
+step runs its initial states' on-enter actions, and their `tride-event` / `tride-state` come with it. When
+the scene is loaded the tag fires `tride-ready` (its handlers run first), then writes the `inputs`
+attribute, then the `setInput` / `trigger` calls made before ready, in order, and only then starts the
+clock (`autoplay`) — unless a `tride-ready` handler already called `play()` or `pause()`: that is the
+page's decision. `play()` under the `paused` attribute starts nothing (`paused` wins) and fires one
+`tride-problem`; `tride-play` / `tride-pause` fire only when the status changes. So a value a `tride-ready` handler writes is overwritten by the `inputs` attribute or
+an earlier call for the same name, and all of these land in the scene's first step. That step first
+enters the scene at rest (initial states, their on-enter actions, every input at its default), then
+takes what the page wrote: a value the page wrote wins over what an initial state's on-enter action
+writes to the same input, and a property the scene smooths (a Smooth node in its bindings) eases from the
+scene at rest, as it does when the value comes a frame later and in the editor. A trigger fired while the
+transition it opens still waits for its exit time is not lost: the transition is taken when the clip
+reaches the exit time, unless the layer has left the state by then. Triggers fired before one step run in the order they
+were fired, each on its own pass of that step: `trigger('prepare')` then `trigger('sprout')` leads through
+both transitions, as with a frame between them, and a value set between two triggers is seen by the
+trigger after it.
 
 Render knobs: the scene's render settings are the designer's, and the page may change four switches over
 them, for example on a slow laptop: `setRenderOverrides({ msaa, msaaSamples, bloom, shadows, depthOfField })`
@@ -154,10 +172,12 @@ same state and time give the same frame (see "Frame by frame").
 
 Moving the tag in the document (appending it into another parent) keeps its scene, bindings, pictures
 and sound; removing it for good (`dispose()` or leaving the document) stops the scene and gives its WebGL
-context back to the browser — a page holds about sixteen.
+context back to the browser — a page holds about sixteen. A disposed tag loads nothing more: a new `src`
+or `reload()` fires a `tride-problem`; take the tag out of the page and put it back (or make a new one)
+to load a scene.
 
 `availableBindings()` is the scene's contract: every binding with its kind (`number`, `bool`, `enum`,
-`trigger`, `vec3`, `quat`, `color`, `image`), the enum variants (`options`) and the formula of a value the scene
+`string`, `trigger`, `vec3`, `quat`, `color`, `image`), the enum variants (`options`) and the formula of a value the scene
 computes itself (`computed`, read-only). The same list as `availableBindings()` of TrideKit on iOS and
 Android.
 
@@ -191,7 +211,11 @@ el.trigger('begin');
 The drawing buffer follows the tag's CSS size × `devicePixelRatio`, unless the page says a frame size
 itself (`el.scene.setRenderSize(…)`, see "Frame by frame"); off screen the loop pauses itself.
 Without the tag — `TrideScene.create(canvas, { filamentScriptUrl, iblBase })`, then `load(url | bytes)`,
-`play()` or `tick(dt)` from your own clock (see `tride-web.d.ts`). A handler given to `onEvent`,
+`play()` or `tick(dt)` from your own clock (see `tride-web.d.ts`). `tick` takes seconds since the previous
+tick and counts at most 0.1 s of them, so a page that stalls longer runs the scene slower than the clock
+(TrideKit's `tickOnce` takes milliseconds). Unlike the tag, `TrideScene` does not keep early calls:
+`setInput`, `trigger` and `setInputs` throw while no scene is loaded (before `load` resolves, during
+another `load`, after `dispose`). A handler given to `onEvent`,
 `onStateChange` or `onInputChange` that throws is one problem for the page (`onProblem`,
 `tride-problem`); the other handlers and the loop go on. Which Tride the page runs —
 `await TrideScene.buildInfo()`: `version` (the release), `commit`, `formatVersion` (the `.trd` format);
