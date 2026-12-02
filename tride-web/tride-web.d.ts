@@ -2421,6 +2421,11 @@ export declare class TrideSceneElement extends ElementBase {
     private attributeBound;
     /** `scroll` / `resize` are heard: the loaded scene has a scroll source bound. */
     private hearingScroll;
+    /**
+     * The values the page wrote from JS (`setInput`, `setInputs`), the latest per input: `reload()`
+     * writes them again after the `inputs` attribute; a new `src` forgets them.
+     */
+    private readonly pageValues;
     /** Host calls made while no scene was ready, applied by the next load (after the `inputs` attribute). */
     private pendingCalls;
     /** The problems already written to the console in this load. */
@@ -2460,7 +2465,7 @@ export declare class TrideSceneElement extends ElementBase {
     pause(): void;
     /**
      * Write the scene's input `name`. Before the scene is ready the call waits and is applied, in
-     * order with the other early calls, right after `tride-ready` (one the scene refuses is then a
+     * order with the other early calls, before `tride-ready` (one the scene refuses is then a
      * `tride-problem`; on a loaded scene it throws).
      */
     setInput(name: string, value: BindingValue): void;
@@ -2542,10 +2547,19 @@ export declare class TrideSceneElement extends ElementBase {
      * nothing, when the scene has no image input `name`.
      */
     clearImage(name: string): void;
+    /**
+     * The same scene from the start: the `inputs` attribute, then the latest value of each input the
+     * page wrote from JS, then the calls made while it loads. Pictures, sound and bindings carry over.
+     */
     reload(): Promise<void>;
     dispose(): void;
     /** `src` went: the scene (or the load in flight) goes, the element stays and is `idle` and blank. */
     private clearScene;
+    /**
+     * Load `src`. `newScene`: a `src` other than the one before — the values the page wrote and the
+     * early calls made for the old one do not reach it (each dropped call is said); else the same
+     * scene again (`reload()`, a first load), which takes them.
+     */
     private loadScene;
     /** The load in flight is over: its scene goes now, not when its download or engine is done. */
     private dropLoadingScene;
@@ -2569,6 +2583,17 @@ export declare class TrideSceneElement extends ElementBase {
     private hostCall;
     /** The early calls will never reach a scene: forget them, and tell the ones a page awaits. */
     private dropCalls;
+    /**
+     * A new `src` is another scene: the values the page wrote are forgotten, and the early calls made
+     * for the old one dropped — each said (a problem, or the rejection a page awaits). Wiring (a
+     * picture) waits for the new scene.
+     */
+    private forgetOldScene;
+    /**
+     * The same scene again (`reload()`): the values the page wrote from JS, the latest per input, as
+     * one batch after the `inputs` attribute. One the scene refuses is a problem and is forgotten.
+     */
+    private writePageValues;
     /** The early calls, in order, on the scene that is ready; a refusal is a problem (nobody awaits it). */
     private flushCalls;
     /** A call that cannot reach a scene (none loaded, none coming) is said, not dropped silently. */
@@ -2641,9 +2666,18 @@ export declare class TrideSceneElement extends ElementBase {
     private bindProblem;
     /** A scene that drags up and down loses that swipe to the page on a phone — say so, once a load. */
     private warnVerticalDrag;
-    /** The batch on a ready scene; pictures go through the element, which keeps them for the next scene. */
+    /**
+     * The batch on a ready scene; pictures go through the element, which keeps them for the next
+     * scene. `fromPage`: the page's own JS write, whose applied values `reload()` writes again.
+     */
     private writeInputs;
+    /**
+     * The `inputs` attribute as one batch. `changed`: the attribute itself changed — it is now the
+     * latest write of its inputs, so a value the page wrote to one of them before is not written again.
+     */
     private applyInputs;
+    /** Each input a batch refused is a problem (nobody awaits the batch). */
+    private reportRefusals;
     private observe;
     /**
      * The drawing buffer is the box × devicePixelRatio, and the ratio changes with no change of the

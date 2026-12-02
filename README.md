@@ -1,4 +1,4 @@
-# Tride Web — Tride 0.22.0
+# Tride Web — Tride 0.22.1
 
 Plays Tride scenes (`.trd`) in a web page: `<tride-scene>` is one HTML tag on top of the Tride runtime
 (WASM) and the Filament renderer (WebGL2) — the same player that draws the Tride Editor viewport. A scene
@@ -15,7 +15,7 @@ what changed — `CHANGELOG.md`.
 
 | | |
 |---|---|
-| npmjs.com | The npm package `@trideapp/web` 0.22.0: the module, the runtime's WASM (full and lite), Filament, the environments — `npm install @trideapp/web`, no account or token |
+| npmjs.com | The npm package `@trideapp/web` 0.22.1: the module, the runtime's WASM (full and lite), Filament, the environments — `npm install @trideapp/web`, no account or token |
 | Releases | The same package as a `.tgz` file |
 | GitHub Packages | The same package in the npm registry of this repository — with a GitHub token |
 | `index.html`, `embed.html` | A ready static site — the pages below |
@@ -46,10 +46,10 @@ Install it from npm — no account, no token, no `.npmrc`:
 npm install @trideapp/web
 ```
 
-Or take `trideapp-web-0.22.0.tgz` from Releases — the same file — and install it:
+Or take `trideapp-web-0.22.1.tgz` from Releases — the same file — and install it:
 
 ```bash
-npm install ./trideapp-web-0.22.0.tgz
+npm install ./trideapp-web-0.22.1.tgz
 ```
 
 Or by name from GitHub Packages: npm asks it for a token even for a public package — a GitHub token
@@ -61,7 +61,7 @@ Or by name from GitHub Packages: npm asks it for a token even for a public packa
 ```
 
 ```bash
-npm install @trideapp/web@0.22.0
+npm install @trideapp/web@0.22.1
 ```
 
 Serve `filament/` and `ibl/` from the package (`node_modules/@trideapp/web/`) as static files of the
@@ -137,17 +137,18 @@ Methods: `setInput(name, value)`, `trigger(name)`, `availableBindings()`, `play(
 `detachAudio(input?)`, `setRenderOverrides(knobs)`, `clearRenderOverrides()`, `reload()`, `dispose()`; `scene` is the `TrideScene` under the tag
 (`layerStates()`, `pick(x, y)`, `boundInputs()` and so on), `status` is one of `idle`, `loading`,
 `ready`, `playing`, `paused`, `error`. `setInput` and `trigger` called before the scene is ready wait for it and are applied,
-in order, right after `tride-ready` (one the scene refuses is then a `tride-problem`; from `tride-ready` on, a
+in order, just before `tride-ready` (one the scene refuses is then a `tride-problem`; from `tride-ready` on, a
 refusal throws); `advance` cannot wait and returns `null` while there is no scene.
 
 **Order of calls and the first frame.** Add the event listeners before setting `src`: the scene's first
 step runs its initial states' on-enter actions, and their `tride-event` / `tride-state` come with it. When
-the scene is loaded the tag fires `tride-ready` (its handlers run first), then writes the `inputs`
-attribute, then the `setInput` / `trigger` calls made before ready, in order, and only then starts the
-clock (`autoplay`) — unless a `tride-ready` handler already called `play()` or `pause()`: that is the
-page's decision. `play()` under the `paused` attribute starts nothing (`paused` wins) and fires one
-`tride-problem`; `tride-play` / `tride-pause` fire only when the status changes. So a value a `tride-ready` handler writes is overwritten by the `inputs` attribute or
-an earlier call for the same name, and all of these land in the scene's first step. That step first
+the scene is loaded the tag writes the `inputs` attribute, then the `setInput` / `trigger` calls made
+before ready, in order, then fires `tride-load` and `tride-ready`, and only then starts the clock
+(`autoplay`) — unless a `tride-ready` handler already called `play()` or `pause()`: that is the page's
+decision. `play()` under the `paused` attribute starts nothing (`paused` wins) and fires one
+`tride-problem`; `tride-play` / `tride-pause` fire only when the status changes. So a `tride-ready`
+handler sees the values the page wrote, and its own `setInput`, `play()` or `pause()` is the last
+write and stays; all of these land in the scene's first step. That step first
 enters the scene at rest (initial states, their on-enter actions, every input at its default), then
 takes what the page wrote: a value the page wrote wins over what an initial state's on-enter action
 writes to the same input, and a property the scene smooths (a Smooth node in its bindings) eases from the
@@ -175,6 +176,15 @@ and sound; removing it for good (`dispose()` or leaving the document) stops the 
 context back to the browser — a page holds about sixteen. A disposed tag loads nothing more: a new `src`
 or `reload()` fires a `tride-problem`; take the tag out of the page and put it back (or make a new one)
 to load a scene.
+
+`reload()` and a new `src` differ. `reload()` is the same scene from the start: the tag writes the
+`inputs` attribute, then the latest value of each input the page set from JS (`setInput`, `setInputs`;
+a later change of the `inputs` attribute counts as the latest), then the calls made while it loads.
+A new `src` is another scene: only the `inputs` attribute is written, and a `setInput` / `trigger` made
+for the old `src` while it was still loading is dropped with a `tride-problem` (a waiting `setInputs`
+rejects); calls made after the new `src` was set land in the new scene. Setting the same `src` again is a
+`reload()`. Pictures, sound and `bindInput` bindings carry over in both cases; a scene without the input
+refuses them with a `tride-problem`.
 
 `availableBindings()` is the scene's contract: every binding with its kind (`number`, `bool`, `enum`,
 `string`, `trigger`, `vec3`, `quat`, `color`, `image`), the enum variants (`options`) and the formula of a value the scene
@@ -474,7 +484,8 @@ el.clearImage('photo');                      // no picture: the placeholder show
   `{ kind: 'image.input', message }`, `imageLoading` and `clearImage` throw, and nothing changes — the
   same rule as on iOS and Android.
 - **The tag keeps the picture** for every scene its `src` loads, and a `setImage` before the scene is
-  ready settles once it is. `TrideScene` has the same methods.
+  ready settles once it is. A scene with no such image input lets the picture go and fires a
+  `tride-problem`. `TrideScene` has the same methods.
 
 ### A picture as pixels
 

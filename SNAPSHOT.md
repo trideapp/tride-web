@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Tride commit | `b769a71b7` |
-| Date | 2026-12-01 |
+| Tride commit | `f71b33f4d` |
+| Date | 2026-12-02 |
 | Scene format | 0.78.0 — the player opens `.trd` of this format and older |
 | Filament | 1.77.1 (a WebGL2 build from Google's sources) |
 | The `tride-web/` library | 16.4 MB (JS + the runtime's WASM, full and lite) |
