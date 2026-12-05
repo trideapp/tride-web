@@ -1182,6 +1182,22 @@ declare interface MaterialKeyView {
     readonly hasSpecularColorTexture: boolean;
     readonly specularTextureUv: number;
     readonly specularColorTextureUv: number;
+    readonly hasRetroreflection: boolean;
+    readonly hasRetroreflectionTexture: boolean;
+    readonly retroreflectionUv: number;
+    readonly hasIridescenceTexture: boolean;
+    readonly iridescenceUv: number;
+    readonly hasIridescenceThicknessTexture: boolean;
+    readonly iridescenceThicknessUv: number;
+    readonly hasIridescence: boolean;
+    readonly anisotropyUv: number;
+    readonly hasAnisotropyTexture: boolean;
+    readonly diffuseTransmissionUv: number;
+    readonly hasAnisotropy: boolean;
+    readonly diffuseTransmissionColorUv: number;
+    readonly hasDiffuseTransmissionTexture: boolean;
+    readonly hasDiffuseTransmissionColorTexture: boolean;
+    readonly hasDiffuseTransmission: boolean;
 }
 
 
@@ -1404,8 +1420,11 @@ declare interface RenderOptions_2 {
  */
 export declare type RenderOverrides = NonNullable<Parameters<ScenePlayer['setRenderOverrides']>[0]>;
 
+/** The knobs a web host sets: the core's, without dynamic resolution (not a web knob yet). */
+declare type RenderOverrides_2 = Omit<RenderOverrides_3, 'dynamicResolution'>;
 
-declare interface RenderOverrides_2 {
+/** The host's render knobs; `null` / missing = the scene's value. */
+declare interface RenderOverrides_3 {
     msaa?: boolean | null;
     /** 2, 4 or 8. */
     msaaSamples?: number | null;
@@ -1415,8 +1434,18 @@ declare interface RenderOverrides_2 {
     shadows?: boolean | null;
     /** `false` switches depth of field off; `true` keeps the scene's. */
     depthOfField?: boolean | null;
-
+    /**
+     * `false` switches off what makes a frame depend on the frames before it —
+     * dithering, temporal anti-aliasing, dynamic resolution — for output that repeats; `true`
+     * keeps the scene's. Not a knob of the look, and not a scene field.
+     */
     temporalEffects?: boolean | null;
+    /**
+     * Dynamic resolution on or off, both ways, with its scales (Filament's defaults 0.5 and 1;
+     * clamped as Filament does, `minScale` 1/1024…2, `maxScale` minScale…2, each clamp said once);
+     * `temporalEffects: false` wins over it. The quality stays the scene's.
+     */
+    dynamicResolution?: { enabled: boolean; minScale?: number; maxScale?: number } | null;
 }
 
 declare interface RenderSettings {

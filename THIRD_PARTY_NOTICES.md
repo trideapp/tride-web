@@ -12,25 +12,25 @@ below that apply to each component; a text shared by many components is printed 
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | https://github.com/oyvindln/adler2 | T1, T2, T3 |
 | any_ascii | 0.3.3 | ISC | https://github.com/anyascii/anyascii | T4 |
 | base64 | 0.13.1 | MIT/Apache-2.0 | https://github.com/marshallpierce/rust-base64 | T1, T5 |
-| basisu (in Filament) | Filament 1.77.1 | (see text) | https://github.com/google/filament/tree/v1.77.1/third_party/basisu | T1, T6 |
+| basisu (in Filament) | Filament 1.81.0 | (see text) | https://github.com/google/filament/tree/v1.81.0/third_party/basisu | T1, T6 |
 | bevy_mikktspace | 1.0.0 | Zlib AND (MIT OR Apache-2.0) | https://github.com/bevyengine/bevy_mikktspace | T1, T7 |
 | bitflags | 2.11.1 | MIT OR Apache-2.0 | https://github.com/bitflags/bitflags | T1, T8 |
 | bumpalo | 3.20.2 | MIT OR Apache-2.0 | https://github.com/fitzgen/bumpalo | T1, T9 |
 | bytemuck | 1.25.0 | Zlib OR Apache-2.0 OR MIT | https://github.com/Lokathor/bytemuck | T1, T10, T11 |
 | byteorder | 1.5.0 | Unlicense OR MIT | https://github.com/BurntSushi/byteorder | T12, T13, T14 |
 | cfg-if | 1.0.4 | MIT OR Apache-2.0 | https://github.com/rust-lang/cfg-if | T1, T15 |
-| cgltf (in Filament) | Filament 1.77.1 | (see text) | https://github.com/google/filament/tree/v1.77.1/third_party/cgltf | T16 |
+| cgltf (in Filament) | Filament 1.81.0 | (see text) | https://github.com/google/filament/tree/v1.81.0/third_party/cgltf | T16 |
 | crc32fast | 1.5.0 | MIT OR Apache-2.0 | https://github.com/srijs/rust-crc32fast | T1, T17 |
-| draco (in Filament) | Filament 1.77.1 | (see text) | https://github.com/google/filament/tree/v1.77.1/third_party/draco | T1, T18 |
+| draco (in Filament) | Filament 1.81.0 | (see text) | https://github.com/google/filament/tree/v1.81.0/third_party/draco | T1, T18 |
 | earcutr | 0.5.0 | ISC | https://github.com/frewsxcv/earcutr/ | T19 |
 | either | 1.19.0 | MIT OR Apache-2.0 | https://github.com/rayon-rs/either | T1, T20 |
 | Emscripten runtime (in filament.js) | 3.1.60 | MIT OR NCSA | https://github.com/emscripten-core/emscripten | T21 |
 | equivalent | 1.0.2 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/equivalent | T1, T22 |
-| Filament | 1.77.1 (built from source with Tride's changes) | Apache-2.0 | https://github.com/google/filament/tree/v1.77.1 | T1, T23 |
+| Filament | 1.81.0 (built from source with Tride's changes) | Apache-2.0 | https://github.com/google/filament/tree/v1.81.0 | T1, T23 |
 | flate2 | 1.1.9 | MIT OR Apache-2.0 | https://github.com/rust-lang/flate2-rs | T1, T24 |
 | foldhash | 0.2.0 | Zlib | https://github.com/orlp/foldhash | T25 |
 | font-types | 0.12.7 | MIT OR Apache-2.0 | https://github.com/googlefonts/fontations | T26, T27 |
-| gl-matrix (in Filament) | Filament 1.77.1 | (see text) | https://github.com/google/filament/tree/v1.77.1/third_party/gl-matrix | T28 |
+| gl-matrix (in Filament) | Filament 1.81.0 | (see text) | https://github.com/google/filament/tree/v1.81.0/third_party/gl-matrix | T28 |
 | gltf | 1.4.1 | MIT OR Apache-2.0 | https://github.com/gltf-rs/gltf | T1, T29 |
 | gltf-json | 1.4.1 | MIT OR Apache-2.0 | https://github.com/gltf-rs/gltf | T1, T29 |
 | harfrust | 0.14.0 | MIT | https://github.com/harfbuzz/harfrust | T30 |
@@ -48,22 +48,22 @@ below that apply to each component; a text shared by many components is printed 
 | libm | 0.2.16 | MIT | https://github.com/rust-lang/compiler-builtins | T1, T38 |
 | log | 0.4.29 | MIT OR Apache-2.0 | https://github.com/rust-lang/log | T1, T8 |
 | memchr | 2.8.0 | Unlicense OR MIT | https://github.com/BurntSushi/memchr | T12, T13, T14 |
-| meshoptimizer (in Filament) | Filament 1.77.1 | (see text) | https://github.com/google/filament/tree/v1.77.1/third_party/meshoptimizer | T39 |
-| mikktspace (in Filament) | Filament 1.77.1 | (see text) | https://github.com/google/filament/tree/v1.77.1/third_party/mikktspace | T40 |
+| meshoptimizer (in Filament) | Filament 1.81.0 | (see text) | https://github.com/google/filament/tree/v1.81.0/third_party/meshoptimizer | T39 |
+| mikktspace (in Filament) | Filament 1.81.0 | (see text) | https://github.com/google/filament/tree/v1.81.0/third_party/mikktspace | T40 |
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide | T1, T41, T42, T43 |
 | num-traits | 0.2.19 | MIT OR Apache-2.0 | https://github.com/rust-num/num-traits | T1, T8 |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 | https://github.com/matklad/once_cell | T1, T3 |
 | read-fonts | 0.45.1 | MIT OR Apache-2.0 | https://github.com/googlefonts/fontations | T26, T27 |
-| robin-map (in Filament) | Filament 1.77.1 | (see text) | https://github.com/google/filament/tree/v1.77.1/third_party/robin-map | T44 |
+| robin-map (in Filament) | Filament 1.81.0 | (see text) | https://github.com/google/filament/tree/v1.81.0/third_party/robin-map | T44 |
 | serde | 1.0.228 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde | T1, T3 |
 | serde_core | 1.0.228 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde | T1, T3 |
 | serde_json | 1.0.149 | MIT OR Apache-2.0 | https://github.com/serde-rs/json | T1, T3 |
 | simd-adler32 | 0.3.9 | MIT | https://github.com/mcountryman/simd-adler32 | T45 |
 | skrifa | 0.48.0 | MIT OR Apache-2.0 | https://github.com/googlefonts/fontations | T26, T27 |
 | smallvec | 1.15.1 | MIT OR Apache-2.0 | https://github.com/servo/rust-smallvec | T1, T46 |
-| smol-v (in Filament) | Filament 1.77.1 | (see text) | https://github.com/google/filament/tree/v1.77.1/third_party/smol-v | T47 |
+| smol-v (in Filament) | Filament 1.81.0 | (see text) | https://github.com/google/filament/tree/v1.81.0/third_party/smol-v | T47 |
 | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | https://github.com/storyyeller/stable_deref_trait | T1, T48 |
-| stb (in Filament) | Filament 1.77.1 | (see text) | https://github.com/google/filament/tree/v1.77.1/third_party/stb | T49 |
+| stb (in Filament) | Filament 1.81.0 | (see text) | https://github.com/google/filament/tree/v1.81.0/third_party/stb | T49 |
 | thiserror | 2.0.18 | MIT OR Apache-2.0 | https://github.com/dtolnay/thiserror | T1, T3 |
 | typed-path | 0.12.3 | MIT OR Apache-2.0 | https://github.com/chipsenkbeil/typed-path | T1, T3 |
 | unicode-bidi | 0.3.18 | MIT OR Apache-2.0 | https://github.com/servo/unicode-bidi | T1, T50, T51 |
@@ -77,13 +77,13 @@ below that apply to each component; a text shared by many components is printed 
 | zlib-rs | 0.6.3 | Zlib | https://github.com/trifectatechfoundation/zlib-rs | T56 |
 | zmij | 1.0.21 | MIT | https://github.com/dtolnay/zmij | T3 |
 | zopfli | 0.8.3 | Apache-2.0 | https://github.com/zopfli-rs/zopfli | T1, T57 |
-| zstd (in Filament) | Filament 1.77.1 | (see text) | https://github.com/google/filament/tree/v1.77.1/third_party/zstd | T58 |
+| zstd (in Filament) | Filament 1.81.0 | (see text) | https://github.com/google/filament/tree/v1.81.0/third_party/zstd | T58 |
 
 ## Licence texts
 
 ### T1. Apache License 2.0
 
-Applies to: adler2 2.0.1, base64 0.13.1, basisu (in Filament) Filament 1.77.1, bevy_mikktspace 1.0.0, bitflags 2.11.1, bumpalo 3.20.2, bytemuck 1.25.0, cfg-if 1.0.4, crc32fast 1.5.0, draco (in Filament) Filament 1.77.1, either 1.19.0, equivalent 1.0.2, Filament 1.77.1 (built from source with Tride's changes), flate2 1.1.9, gltf 1.4.1, gltf-json 1.4.1, hashbrown 0.17.0, i_overlay 9.1.0, indexmap 2.14.0, itertools 0.14.0, itoa 1.0.18, lazy_static 1.5.0, libm 0.2.16, log 0.4.29, miniz_oxide 0.8.9, num-traits 0.2.19, once_cell 1.21.4, serde 1.0.228, serde_core 1.0.228, serde_json 1.0.149, smallvec 1.15.1, stable_deref_trait 1.2.1, thiserror 2.0.18, typed-path 0.12.3, unicode-bidi 0.3.18, unicode-ident 1.0.24, uuid 1.23.1, wasm-bindgen 0.2.118, wasm-bindgen-shared 0.2.118, zopfli 0.8.3.
+Applies to: adler2 2.0.1, base64 0.13.1, basisu (in Filament) Filament 1.81.0, bevy_mikktspace 1.0.0, bitflags 2.11.1, bumpalo 3.20.2, bytemuck 1.25.0, cfg-if 1.0.4, crc32fast 1.5.0, draco (in Filament) Filament 1.81.0, either 1.19.0, equivalent 1.0.2, Filament 1.81.0 (built from source with Tride's changes), flate2 1.1.9, gltf 1.4.1, gltf-json 1.4.1, hashbrown 0.17.0, i_overlay 9.1.0, indexmap 2.14.0, itertools 0.14.0, itoa 1.0.18, lazy_static 1.5.0, libm 0.2.16, log 0.4.29, miniz_oxide 0.8.9, num-traits 0.2.19, once_cell 1.21.4, serde 1.0.228, serde_core 1.0.228, serde_json 1.0.149, smallvec 1.15.1, stable_deref_trait 1.2.1, thiserror 2.0.18, typed-path 0.12.3, unicode-bidi 0.3.18, unicode-ident 1.0.24, uuid 1.23.1, wasm-bindgen 0.2.118, wasm-bindgen-shared 0.2.118, zopfli 0.8.3.
 
 ````text
 Apache License
@@ -365,7 +365,7 @@ THE SOFTWARE.
 
 ### T6. LICENSE (beside the Apache License 2.0)
 
-Applies to: basisu (in Filament) Filament 1.77.1.
+Applies to: basisu (in Filament) Filament 1.81.0.
 
 ````text
 Copyright 2019-2026 Binomial LLC
@@ -604,7 +604,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### T16. LICENSE
 
-Applies to: cgltf (in Filament) Filament 1.77.1.
+Applies to: cgltf (in Filament) Filament 1.81.0.
 
 ````text
 Copyright (c) 2018-2021 Johannes Kuhlmann
@@ -646,7 +646,7 @@ SOFTWARE.
 
 ### T18. LICENSE (beside the Apache License 2.0)
 
-Applies to: draco (in Filament) Filament 1.77.1.
+Applies to: draco (in Filament) Filament 1.81.0.
 
 ````text
 --------------------------------------------------------------------------------
@@ -898,7 +898,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### T23. LICENSE (beside the Apache License 2.0)
 
-Applies to: Filament 1.77.1 (built from source with Tride's changes).
+Applies to: Filament 1.81.0 (built from source with Tride's changes).
 
 ````text
 Copyright 2023 The Android Open Source Project
@@ -1070,7 +1070,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### T28. LICENSE.md
 
-Applies to: gl-matrix (in Filament) Filament 1.77.1.
+Applies to: gl-matrix (in Filament) Filament 1.81.0.
 
 ````text
 Copyright (c) 2015-2018, Brandon Jones, Colin MacKenzie IV.
@@ -1468,7 +1468,7 @@ Copyright notices are retained in src/* files where relevant.
 
 ### T39. LICENSE
 
-Applies to: meshoptimizer (in Filament) Filament 1.77.1.
+Applies to: meshoptimizer (in Filament) Filament 1.81.0.
 
 ````text
 MIT License
@@ -1496,7 +1496,7 @@ SOFTWARE.
 
 ### T40. mikktspace.h
 
-Applies to: mikktspace (in Filament) Filament 1.77.1.
+Applies to: mikktspace (in Filament) Filament 1.81.0.
 
 ````text
 /** \file mikktspace/mikktspace.h
@@ -1590,7 +1590,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 ### T44. LICENSE
 
-Applies to: robin-map (in Filament) Filament 1.77.1.
+Applies to: robin-map (in Filament) Filament 1.81.0.
 
 ````text
 MIT License
@@ -1678,7 +1678,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### T47. LICENSE
 
-Applies to: smol-v (in Filament) Filament 1.77.1.
+Applies to: smol-v (in Filament) Filament 1.81.0.
 
 ````text
 ------------------------------------------------------------------------------
@@ -1756,7 +1756,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### T49. LICENSE
 
-Applies to: stb (in Filament) Filament 1.77.1.
+Applies to: stb (in Filament) Filament 1.81.0.
 
 ````text
 This software is in the public domain. Where that dedication is not
@@ -2007,7 +2007,7 @@ Copyright 2011 Google Inc.
 
 ### T58. LICENSE
 
-Applies to: zstd (in Filament) Filament 1.77.1.
+Applies to: zstd (in Filament) Filament 1.81.0.
 
 ````text
 BSD License
