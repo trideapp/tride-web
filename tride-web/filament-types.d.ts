@@ -302,6 +302,8 @@ export class MaterialInstance {
     public duplicate(): MaterialInstance;
     public duplicateNamed(name: string): MaterialInstance;
     public setBoolParameter(name: string, value: boolean): void;
+    /** An `int` parameter (an ubershader's `baseColorIndex`: the UV set a map reads). */
+    public setIntParameter(name: string, value: number): void;
     public setFloatParameter(name: string, value: number): void;
     public setFloat2Parameter(name: string, value: float2): void;
     public setFloat3Parameter(name: string, value: float3): void;
@@ -602,11 +604,6 @@ export class Material {
     /** Whether the material declares the parameter `name` (a uniform, a sampler, `_maskThreshold`). */
     public hasParameter(name: string): boolean;
     public getParameterTransformName(samplerName: string): string;
-    /**
-     * Warm up the variants of the features in `variants` (UserVariantFilterBit mask, default all)
-     * in the background; `callback` runs once the programs are ready.
-     */
-    public compile(callback?: () => void, variants?: number): void;
 }
 
 export enum Material$UboBatchingMode {
@@ -998,9 +995,6 @@ export class gltfio$FilamentInstance {
     public getSkinCount(): number;
     public getJointCountAt(skinIndex: number): number;
     public getJointsAt(skinIndex: number): Entity[];
-    /** Tride: node-index-ordered entities — `[i]` is the entity of glTF node `i`. */
-    public getNodeMap(): Vector<Entity>;
-    public getNodeCount(): number;
     public attachSkin(skinIndex: number, entity: Entity): void;
     public detachSkin(skinIndex: number, entity: Entity): void;
     public getMaterialInstances(): Vector<MaterialInstance>;
@@ -1024,8 +1018,8 @@ export class gltfio$UbershaderProvider {
     public destroyMaterials(): void;
     /** Tride: a glTF material instance without the AssetLoader (MaterialKey field names). */
     public createMaterialInstance(key: Partial<Record<string, boolean | number>>, uvmap: number[] | undefined, label: string): MaterialInstance;
-    /** Tride: UV0, UV1, COLOR are read by every ubershader — fill absent ones with a dummy. */
-    public needsDummyData(attrib: VertexAttribute): boolean;
+    /** Tride: frees the provider (its materials and archive); `delete()` frees only the wrapper. */
+    public destroy(): void;
 }
 
 export class gltfio$StbProvider {

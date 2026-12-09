@@ -872,6 +872,11 @@ declare interface HeldPaletteWrites {
     readonly writes: ReadonlyMap<string, ParamWrite>;
     /** Writes kept for scene-mesh instances (else built-in ones). */
     readonly sceneMesh?: boolean | undefined;
+    /**
+     * Parameters the write moves that only the core computes (`MaterialWrite.coreOnly`): every
+     * built-in instance drawing the slug at the next render reports them as not drawn.
+     */
+    readonly coreOnly?: readonly string[] | undefined;
     /** Nothing draws the slug at the next render (an unassigned material or a stale GLB). */
     readonly miss: () => void;
     /** The instances of `material` that draw the slug at the next render lack `parameters`. */
@@ -1289,6 +1294,11 @@ declare interface PaletteInstances {
      * the core's alone — they take its `gltf/{name}` parameters, not the look's fields (L3).
      */
     readonly sceneMesh?: ReadonlySet<FilamentNs.MaterialInstance> | undefined;
+    /**
+     * Flow instances of pulsed trunks wearing this look whose pulses have no look of their own: a
+     * write recolours their pulse surface too (`pulseSurfaceWrites`), after the trunk's factors.
+     */
+    readonly pulseSurfaces?: readonly FilamentNs.MaterialInstance[] | undefined;
     readonly emissiveStrength: number;
     /** The palette entry the instances were filled from — what a lone live write folds with. */
     readonly authored?: MaterialPaletteEntry | undefined;
@@ -1560,6 +1570,8 @@ declare interface SceneMaterialSource {
 declare class ScenePlayer {
     /** Replaced by `restoreRenderer` once the canvas' WebGL context is back. */
     private engine;
+
+    private stage;
     private readonly filament;
     private readonly canvas;
     private readonly options;
@@ -1569,9 +1581,10 @@ declare class ScenePlayer {
     /** How many of the page's core notices (`core-notices.ts`) this player has handed to `onProblem`. */
     private coreNoticeCursor;
     private readonly stopNotices;
-    /** The last bone palette of each skinned mesh part of the loaded scene, by `mesh:part`. */
-    private readonly palettes;
-    private scene;
+    /** The skins' last palettes when the context was lost: the restored stage bends with them. */
+    private lostPalettes;
+    /** The runtime's default camera at the canvas' last aspect; `null` while a scene camera is active. */
+    private defaultView;
     /** The loaded scene's CPU copies, for `restoreRenderer`. */
     private source;
     /** The canvas' WebGL context is gone: the engine is disposed, the runtime and `source` kept. */
@@ -1632,15 +1645,6 @@ declare class ScenePlayer {
      * tells the module to leave the console to the player) and after the open (its own notices).
      */
     private openRuntime;
-
-    private stageRecord;
-    /**
-     * The record's materials for the engine, pictures from the runtime; a material drawn short of
-     * what it asks for is said once per shortfall as problem `partialDraw`.
-     */
-    private sceneMaterials;
-
-    private stageEnvironment;
     /**
      * The canvas' WebGL context is gone (`webglcontextlost`; the host calls `preventDefault()` so the
      * browser may give it back): the loop stops and the engine goes with every GPU object. The
@@ -1678,17 +1682,14 @@ declare class ScenePlayer {
      * player is disposed, and what building the engine throws.
      */
     restoreRenderer(): Promise<boolean>;
+    /** The stage on `engine`: its problems are the player's, its node materials see the app's pictures. */
+    private stageOn;
     /**
-     * One entity per row of the core's scene record under its parent row, at its rest pose — the
-     * projection; a row's place is its number.
+     * `pending` built and shown from the next render (the swap lands in it, whatever the first tick
+     * moves); the runtime is told the host's view of it — the default camera unless a scene camera
+     * is active — and the page's scroll.
      */
-    private placeRecord;
-    /**
-     * The engine half of a scene: the prepared scene addressed and filled from the record, the
-     * runtime's node materials, parametric nodes and module instances wired, then committed. `load`
-     * runs it for a new runtime, `restoreRenderer` for the kept one on a new engine.
-     */
-    private mountScene;
+    private showScene;
     /**
      * Advance the scene by `dtSec` (clamped to 100 ms), apply the frame and draw it. `true` when a
      * frame was painted; `false` when there is no scene to draw (none loaded, the context lost, the
@@ -1845,13 +1846,13 @@ declare class ScenePlayer {
     /** The engine, for a host that draws its own decorations. */
     get rawEngine(): FilamentEngineHandle;
     dispose(): void;
-    /** Whether palette material `slug` draws through a node graph on any family (cached per scene). */
-    private drawsGraph;
     /** A source the player made: attached, or disposed when the player went or the input is refused. */
     private adopt;
-    private applyFrame;
-
-    private applyPalettes;
+    /**
+     * A tick's output on the stage; a switch of the active camera (`/scene/active_camera`) tells the
+     * runtime the host's view again — the default one while no scene camera is active.
+     */
+    private applyTick;
 
     private assertRepeatableSettings;
 
@@ -1867,8 +1868,7 @@ declare class ScenePlayer {
     private canvasAspect;
     /** The default camera's pose at `aspect`; the runtime is asked again only when it changed. */
     private defaultPose;
-
-    private switchCamera;
+    /** The view's camera: the stage's lens through its node, else the runtime's default framing. */
     private applyCamera;
     /** The runtime picks in the canvas' CSS space; a host camera only while no scene camera is active. */
     private pushScroll;
@@ -1954,7 +1954,7 @@ declare class SceneProjection {
     has(nodeId: string): boolean;
     /** Reverse lookup: Filament entity → manifest nodeId (for GPU picking). */
     resolveEntity(entity: Entity_2): string | null;
-    /** Register entity for a manifest node. Called by buildProjection + reconciler. */
+    /** Register entity for a manifest node: the place table's, or a node restored after undo. */
     set(nodeId: string, primary: Entity_2, all?: readonly Entity_2[]): void;
     /**
      * Add pick/hide entities to an existing entry's `all` (idempotent by entity id;

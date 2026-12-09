@@ -1,4 +1,4 @@
-# Tride Web — Tride 0.23.1
+# Tride Web — Tride 0.24.0
 
 Plays Tride scenes (`.trd`) in a web page: `<tride-scene>` is one HTML tag on top of the Tride runtime
 (WASM) and the Filament renderer (WebGL2) — the same player that draws the Tride Editor viewport. A scene
@@ -15,7 +15,7 @@ what changed — `CHANGELOG.md`.
 
 | | |
 |---|---|
-| npmjs.com | The npm package `@trideapp/web` 0.23.1: the module, the runtime's WASM (full and lite), Filament, the environments — `npm install @trideapp/web`, no account or token |
+| npmjs.com | The npm package `@trideapp/web` 0.24.0: the module, the runtime's WASM (full and lite), Filament, the environments — `npm install @trideapp/web`, no account or token |
 | Releases | The same package as a `.tgz` file |
 | GitHub Packages | The same package in the npm registry of this repository — with a GitHub token |
 | `index.html`, `embed.html` | A ready static site — the pages below |
@@ -46,10 +46,10 @@ Install it from npm — no account, no token, no `.npmrc`:
 npm install @trideapp/web
 ```
 
-Or take `trideapp-web-0.23.1.tgz` from Releases — the same file — and install it:
+Or take `trideapp-web-0.24.0.tgz` from Releases — the same file — and install it:
 
 ```bash
-npm install ./trideapp-web-0.23.1.tgz
+npm install ./trideapp-web-0.24.0.tgz
 ```
 
 Or by name from GitHub Packages: npm asks it for a token even for a public package — a GitHub token
@@ -61,7 +61,7 @@ Or by name from GitHub Packages: npm asks it for a token even for a public packa
 ```
 
 ```bash
-npm install @trideapp/web@0.23.1
+npm install @trideapp/web@0.24.0
 ```
 
 Serve `filament/` and `ibl/` from the package (`node_modules/@trideapp/web/`) as static files of the
