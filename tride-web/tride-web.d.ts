@@ -1600,6 +1600,8 @@ declare class ScenePlayer {
     private knobs;
     private viewport;
 
+    private toldFrame;
+
     private scrollFrame;
     /** The host's explicit frame (`setRenderSize`); `null` = the canvas' CSS box × the density. */
     private frameSize;
@@ -1872,6 +1874,8 @@ declare class ScenePlayer {
     private applyCamera;
     /** The runtime picks in the canvas' CSS space; a host camera only while no scene camera is active. */
     private pushScroll;
+
+    private tellFrame;
     private pushViewport;
     private deliver;
     /**
@@ -2253,8 +2257,9 @@ export declare class TrideScene {
     /** The canvas' size in CSS pixels — the space the pointer speaks. */
     setViewport(width: number, height: number): void;
     /**
-     * Size the drawing buffer to the canvas' CSS box × `dpr` and tell the scene. While a frame size
-     * is set (`setRenderSize`) the buffer stays that size and the scene is told the CSS box only.
+     * Size the drawing buffer to the canvas' CSS box × `dpr` and tell the scene both sizes: the CSS
+     * box, the space the pointer speaks, and the buffer, the frame it computes and picks for. While a
+     * frame size is set (`setRenderSize`) the buffer stays that size, and the CSS box is still told.
      */
     resize(dpr?: number): void;
     /**
@@ -2421,7 +2426,12 @@ export declare class TrideSceneElement extends ElementBase {
     private loadGeneration;
     private intersection;
     private resizeObserver;
-    private visible;
+
+    private screenDistance;
+    /** The core's last answer for the element's place, handed back with the next one. */
+    private lastPlace;
+    /** The element's place at the observer's last entry, until the core has answered for it. */
+    private pendingPlace;
     /** Stops listening for the next change of the devicePixelRatio (page zoom, another screen). */
     private stopPixelRatio;
     /** DOM pointer events of the canvas (and, scope `page`, the document) to the scene. */
@@ -2673,6 +2683,8 @@ export declare class TrideSceneElement extends ElementBase {
     /** The loop runs only while playing, on screen, with a WebGL context and not `paused`. */
     private get looping();
     private syncLoop;
+
+    private placeOnScreen;
     private readonly onPageScroll;
     /**
      * The page's scroll and the element's box on it, to the scene — while its loop runs and a
