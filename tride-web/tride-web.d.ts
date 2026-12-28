@@ -108,17 +108,6 @@ declare interface BloomOptions {
     lensFlare?: boolean;
 }
 
-declare interface BonePaletteCheck {
-    /** Palettes measured. */
-    readonly palettes: number;
-    /** Bones measured. */
-    readonly bones: number;
-    /** The largest difference relative to the largest element of the bone's factors. */
-    readonly worst: number;
-    /** Palettes the host could not place (a row without an entity, a joint the skin lacks). */
-    readonly unplaced: number;
-}
-
 /** One binding the page made: the input, its source and the range it maps. */
 export declare type BoundInput = ReturnType<ScenePlayer['boundInputs']>[number];
 
@@ -146,6 +135,8 @@ declare interface CameraFovMember {
  */
 declare interface CameraLike {
     lookAt(eye: readonly [number, number, number], center: readonly [number, number, number], up: readonly [number, number, number]): void;
+    /** The camera's world matrix, rigid, column-major (Filament `Camera.setModelMatrix`). */
+    setModelMatrix(matrix: ArrayLike<number>): void;
     setProjectionFov(fovDegrees: number, aspect: number, near: number, far: number, fov: CameraFovMember): void;
     /** Explicit-frustum projection (Filament `Camera.setProjection`). */
     setProjection(projection: CameraProjectionMember, left: number, right: number, bottom: number, top: number, near: number, far: number): void;
@@ -159,6 +150,10 @@ declare interface CameraLike {
 declare interface CameraProjectionMember {
     readonly value: number;
 }
+
+/* Excluded from this release type: ContentDresser */
+
+/* Excluded from this release type: ContentScene */
 
 /** The canvas' WebGL context attributes a page chooses at `create`: `preserveDrawingBuffer`. */
 export declare type ContextAttributes = NonNullable<ScenePlayerOptions['contextAttributes']>;
@@ -196,6 +191,15 @@ declare interface CostDraw {
     readonly host: unknown;
 }
 
+
+declare interface CostLook {
+    /** The core's answer now; the default look's for a slug it does not know. */
+    readonly costOf: (slug: string | null, family: PixelCostFamily) => PixelCostAnswer;
+    /** The cost parameter is the answer times this. */
+    readonly encode: number;
+    readonly packages: PixelCostMaterials;
+}
+
 /** A picture as stb gives it: RGBA8, rows top to bottom. */
 declare interface DecodedPicture {
     readonly width: number;
@@ -224,6 +228,8 @@ declare interface DepthOfFieldOptions {
     fastGatherRingCount?: number;
 }
 
+/* Excluded from this release type: DisplayLooks */
+
 declare type DitherMethod = 'NONE' | 'TEMPORAL';
 
 /** The view axes the scene's drag interactions claim. */
@@ -234,6 +240,8 @@ declare interface DragAxes_2 {
     x: boolean;
     y: boolean;
 }
+
+/* Excluded from this release type: DressedDraw */
 
 declare interface DynamicResolutionOptions {
     enabled?: boolean;
@@ -252,74 +260,42 @@ declare type Engine = FilamentNs.Engine;
 
 declare type Entity = FilamentNs.Entity;
 
-declare type Entity_2 = FilamentNs.Entity;
-
-declare type Entity_3 = FilamentNs.Entity;
-
-
-declare interface EnvBlobResolver {
-    /** Retained KTX blob pair for `uid`, or `undefined` when none is registered. */
-    get(uid: string): {
-        readonly iblKtx: Uint8Array;
-        readonly skyboxKtx: Uint8Array | null;
-    } | undefined;
+/** `TrideExec.counts()`. */
+declare interface ExecCounts {
+    readonly packetsApplied: number;
+    readonly packetsDropped: number;
+    readonly packetsRefused: number;
+    readonly recordsUnknown: number;
+    readonly objectsLost: number;
+    readonly caught: number;
+    readonly paramsRefused: number;
+    readonly waiting: number;
+    readonly pending: number;
+    readonly flushes: number;
+    readonly kinds: readonly ExecKindCounts[];
 }
 
-
-declare interface EnvironmentFrame {
-    light: {
-        /** The entry that lights (the top one with `lights`); `null` when none does. */
-        id: string | null;
-        source: { kind: "none" } | { kind: "color"; rgb: [number, number, number] } | { kind: "map"; source: EnvironmentSource };
-        lux: number;
-        rotation: number[];
-    };
-    sky: EnvironmentSkyStack;
-    /** What glass refracts: `sky` with its bottom shown layer opaque. */
-    glass: EnvironmentSkyStack;
-    /** The frame has alpha — static for the scene. */
-    transparent: boolean;
+/** One kind's row of `counts()`. */
+declare interface ExecKindCounts {
+    readonly name: string;
+    readonly kind: number;
+    readonly applied: number;
+    readonly refused: number;
+    readonly skipped: number;
+    readonly muted: number;
+    readonly created: number;
+    readonly destroyed: number;
+    readonly live: number;
 }
 
-/** The KTX bytes of a frame's maps; `null` where the frame has none or it could not be read. */
-declare interface EnvironmentMaps {
-    /** `<map>_ibl.ktx` of `frame.light`'s map. */
-    readonly light: Uint8Array | null;
-    /** `<map>_skybox.ktx` of `frame.sky.map` (the same map as `frame.glass.map`). */
-    readonly sky: Uint8Array | null;
-}
-
-
-declare interface EnvironmentSkyStack {
-    /** `id`: the entry whose map this is (the top shown map). */
-    map: { id: string; source: EnvironmentSource; scale: number; alpha: number; rotation: number[] } | null;
-    over: [number, number, number, number];
-    under: [number, number, number, number];
-}
-
-
-declare type EnvironmentSource =
-| { type: "color"; color: [number, number, number] }
-| { type: "preset"; name: string }
-| { type: "custom"; uid: string };
-
-declare interface EnvironmentSources {
-    /** The SDK preset `name`'s IBL KTX, and its skybox when `wantSkybox`. Absent = presets unavailable. */
-    readonly preset?: ((name: string, wantSkybox: boolean) => Promise<{
-        readonly iblKtx: Uint8Array;
-        readonly skyboxKtx: Uint8Array | null;
-    }>) | undefined;
-    /** A custom environment's retained blobs (`assets/ibl/<uid>_{ibl,skybox}.ktx`). */
-    readonly custom?: EnvBlobResolver | null | undefined;
-
-    readonly warn?: ((message: string, cause?: unknown) => void) | undefined;
-}
+/* Excluded from this release type: ExecutorHost */
 
 declare type FilamentAsset = FilamentNs.gltfio$FilamentAsset;
 
 declare interface FilamentEngineHandle {
     readonly runtime: FilamentRuntime;
     readonly engine: Engine;
+    /** The Scene of the engine's own content: a page's scene is drawn on it. */
     readonly scene: Scene;
     readonly view: View;
     readonly renderer: Renderer;
@@ -327,12 +303,8 @@ declare interface FilamentEngineHandle {
     readonly swapChain: SwapChain;
     /** gltfio asset loader of the editor decorations (`gltfio-loader.ts`). */
     readonly loader: GltfioLoader;
-
-    paletteInstancesFor?(slug: string): PaletteInstances | null;
-
-    holdPaletteWrites?(slug: string, held: HeldPaletteWrites): void;
-
-    rekeyMaterial?(slug: string, key: unknown): MaterialRekey;
+    /** The context's `MAX_TEXTURE_SIZE`, read once at the engine's start; `undefined` without one. */
+    readonly maxTextureSize: number | undefined;
 
     setSize(widthPx: number, heightPx: number, pixelsPerPoint?: number): void;
 
@@ -342,20 +314,11 @@ declare interface FilamentEngineHandle {
     }): Promise<FilamentAsset>;
 
     readonly overlayActive: boolean;
-
-    prepareScene(materials?: SceneMaterialSource | null): Promise<PreparedScene>;
-    /**
-     * From now on every scene call (node entities, generated meshes, clone batches, palette and
-     * material writes) lands on `prepared`; the shown scene draws as it was.
-     */
-    addressScene(prepared: PreparedScene): void;
-    /**
-     * Show `prepared` at the start of the next `render()`: the shown scene's entities leave and the
-     * prepared one's enter in the same frame; the old scene is then disposed.
-     */
-    commitScene(prepared: PreparedScene): void;
-    /** Drop `prepared` unseen (a cancelled reload). */
-    discardScene(prepared: PreparedScene): void;
+    /* Excluded from this release type: openContent */
+    /* Excluded from this release type: showContent */
+    /* Excluded from this release type: closeContent */
+    /* Excluded from this release type: executorEngine */
+    /* Excluded from this release type: leadView */
     /** Remove entity/entities from the scene (hide a node). */
     hideEntity(entities: readonly Entity[]): void;
     /** Add previously-removed entity/entities back to the scene (show a node). */
@@ -364,27 +327,12 @@ declare interface FilamentEngineHandle {
     isEntityHidden(entity: Entity): boolean;
 
     setEntityTransform(entity: Entity, position: readonly [number, number, number], rotation: readonly [number, number, number, number], scale: readonly [number, number, number]): void;
-    /**
-     * Re-parent `entity` under `newParent` in Filament's TransformManager
-     * hierarchy; `null` leaves it where it is. Synchronises the Filament
-     * entity hierarchy with the editor manifest `node.parent` field
-     * after reparent operations.
-     *
-     * Filament warning: re-parenting to a descendant = undefined behavior.
-     * Caller must ensure no cycles.
-     */
-    reparentEntity(entity: Entity, newParent: Entity | null): void;
-    /**
-     * A new entity of the addressed scene with a transform only — `parent`'s child (`null`: a root),
-     * at the LOCAL pose `position`, quaternion `rotation` `[x, y, z, w]`, `scale`: a scene node, light
-     * or camera built from the core's scene record. It goes with its scene, after what hangs
-     * under it. `null` on a Filament build without `TransformManager.create`.
-     */
-    createNodeEntity(parent: Entity | null, position: readonly [number, number, number], rotation: readonly [number, number, number, number], scale: readonly [number, number, number]): Entity | null;
 
     attachEntityToParent(entity: Entity, parent: Entity | null, position: readonly [number, number, number], rotation: readonly [number, number, number, number], scale: readonly [number, number, number]): void;
 
     render(options?: RenderOptions_2): boolean;
+
+    forgetFrames(): boolean;
 
     bumpCameraVersion(): void;
     /**
@@ -395,6 +343,8 @@ declare interface FilamentEngineHandle {
      * {@link setEntityTransform}, {@link setSize}).
      */
     bumpSceneVersion(): void;
+
+    readonly refusedProgram: string | null;
     /**
      * Inspect the current dirty-version counters. Primarily for
      * tests / diagnostics — production code should rely on the
@@ -406,6 +356,8 @@ declare interface FilamentEngineHandle {
         readonly lastRenderedSceneVersion: number;
         readonly lastRenderedCameraVersion: number;
         readonly pendingResourceLoads: number;
+        /** Nothing changed, and yet the next {@link render} draws: the still picture has not settled. */
+        readonly settles: boolean;
     };
 
     pauseRender(): void;
@@ -419,11 +371,9 @@ declare interface FilamentEngineHandle {
     isPaused(): boolean;
     /* Excluded from this release type: setRenderLoopCallbacks */
 
-    pickNodeIdAtCoords(x: number, y: number, projection: SceneProjection): Promise<string | null>;
-
-    applyRenderSettings(settings: RenderSettings, options?: {
-        readonly keepLive?: boolean;
-    }): void;
+    pickNodeIdAtCoords(x: number, y: number, nodes: {
+        resolveEntity(entity: Entity): string | null;
+    }): Promise<string | null>;
     /**
      * Remove a decoration `FilamentAsset` from the engine's internal tracking array WITHOUT
      * destroying it — for a caller that already called `loader.destroyAsset(asset)`, so the
@@ -434,6 +384,8 @@ declare interface FilamentEngineHandle {
     setDecorationsVisible(visible: boolean): void;
 
     setDecorationKindsVisible(kinds: Readonly<Partial<Record<DecorationKind, boolean>>>): void;
+    /** The helper decorations — glyphs, helper lines — are on (both switches above). */
+    readonly showsHelpers: boolean;
 
     setMaterialsVisible(visible: boolean): void;
 
@@ -444,24 +396,12 @@ declare interface FilamentEngineHandle {
     samplePixelCost(source: PixelCostSource): Promise<PixelCostRead | null>;
 
     costDraws(): readonly CostDraw[];
-    /** What the Pixel cost view holds now — its target and cost instances (the leak checks). */
+    /** What the Pixel cost view holds now — its target (the leak checks). */
     readonly pixelCostResources: {
         readonly targets: number;
-        readonly instances: number;
     };
 
     setPolygonsVisible(visible: boolean): void;
-    /**
-     * The edge lines of mesh node `id` from its triangle mesh (the editor decodes the datablock),
-     * parented under the node's entity so they follow it; `null` removes them. The engine finds
-     * the unique edges (the core's `triangleEdges`) and counts the triangles and vertices.
-     */
-    setWireframe(id: string, mesh: {
-        readonly positions: Float32Array;
-        readonly indices: Uint32Array;
-    } | null, parent: unknown): void;
-    /** Node ids that currently have mesh edge lines (`setWireframe`). */
-    wireframeIds(): string[];
 
     setHelperLines(id: string, lines: {
         readonly positions: Float32Array;
@@ -471,115 +411,16 @@ declare interface FilamentEngineHandle {
     helperLineIds(): string[];
 
     removeOverlayEntities(entities: readonly Entity[]): void;
-
-    applyManifestLights(lights: readonly ManifestLightView[]): void;
-
-    applyLightMutations(mutations: readonly FilamentLightMutation[]): void;
-
-    getLightView(lightId: string): ManifestLightView | undefined;
-
-    getLightEntity(lightId: string): Entity | undefined;
-
-    upsertGeneratedMesh(id: string, geometry: GeneratedMeshGeometry, opts?: {
-        readonly parent?: Entity | null;
-        readonly materialSlug?: string | null;
-        /** Palette entry for `materialSlug` when the baked asset has no instance for it. */
-        readonly materialParams?: GeneratedMeshMaterialParams | null;
-
-        readonly objectUid?: string | null;
-
-        readonly flow?: {
-            readonly pulseParams: GeneratedMeshMaterialParams | null;
-        } | null;
-        /**
-         * gltfio's key of the trunk's primitive: a file mesh of a scene built from the core's scene
-         * record — drawn in the record's scene-mesh form of `materialSlug` (`prepareScene` materials).
-         */
-        readonly materialKey?: MaterialKeyView | null;
-
-        readonly groups?: readonly {
-            readonly materialSlug: string | null;
-            readonly materialParams: GeneratedMeshMaterialParams | null;
-            readonly materialKey?: MaterialKeyView | null | undefined;
-        }[] | null;
-        /**
-         * A file mesh's parts (same order as `geometry.parts`): each wears its own look on its own
-         * key; absent = the trunk's.
-         */
-        readonly parts?: readonly {
-            readonly materialSlug: string | null;
-            readonly materialParams: GeneratedMeshMaterialParams | null;
-            readonly materialKey?: MaterialKeyView | null | undefined;
-        }[] | null;
-    }): Entity | null;
-    /**
-     * Upload the pulse table of generator `id` (the core's `PulseTable`; `null` clears it).
-     * No-op for a mesh drawn without `flow`. Bumps scene version.
-     */
-    setGeneratedMeshFlow(id: string, table: FlowPulseTable | null): void;
-    /** Remove the procedural mesh of generator `id` (no-op when unknown). */
-    removeGeneratedMesh(id: string): void;
-    /** Entity of the procedural mesh of generator `id`, or `undefined`. */
-    getGeneratedMeshEntity(id: string): Entity | undefined;
-    /**
-     * Morph weights of the file mesh `id` (a node's mesh of a scene built from the core's scene
-     * record): `weights` maps index → value, missing ones 0; kept across rebuilds of its renderable.
-     * No-op for a mesh without morph targets.
-     */
-    setGeneratedMeshMorphWeights(id: string, weights: ReadonlyMap<number, number>): void;
-    /**
-     * Bend the skinned file mesh `id`'s part `part` (0 for an unsplit skin) by the core's palette
-     * (`bones`: `f32 × 16` column-major per bone, `inv(W_mesh) × W_joint × IBM`) and set its box
-     * (`null` keeps the last); kept across rebuilds. No-op for an unknown mesh or part.
-     */
-    setGeneratedMeshBones(id: string, part: number, bones: Float32Array, bounds: {
-        readonly min: readonly number[];
-        readonly max: readonly number[];
-    } | null): void;
-
-    syncModuleInstances(generatorId: string, symbol: string, batch: ModuleInstanceBatch, opts?: {
-        readonly parent?: Entity | null;
-    }): void;
-    /** Drop every module instance of generator `generatorId` (no-op when unknown). */
-    removeModuleInstances(generatorId: string): void;
-
-    refreshModuleMesh(uid: string, mesh: ModuleMeshView): void;
-    /** Visible module instances of generator `generatorId` (test / debug introspection). */
-    getModuleInstanceCount(generatorId: string): number;
-
-    setMaterialGraphSource(source: MaterialGraphSource | null, opts?: {
-
-        readonly keep?: boolean;
-    }): void;
-    /**
-     * Pull the uniforms of node materials `slugs` touched this tick (`/materialOverrides/{slug}/…`)
-     * onto their instances. Bumps scene version when one applied.
-     */
-    refreshMaterialGraphs(slugs: Iterable<string>): void;
-
-    getGeneratedTextureCount(): number;
+    /* Excluded from this release type: removeDecorationEntities */
 
     inFlight?(): number;
     /**
-     * Resolves once nothing of `inFlight` is left (E6-I): a host shows a scene with its pictures, as
-     * iOS decodes them before its first frame and gltfio's `loadResources` before a GLB is shown.
-     * `true` when there was something to wait for. It waits on decodes, uploads and package loads
-     * only — never on a timer or an animation frame, which a hidden page slows.
+     * Resolves once nothing of `inFlight` is left; `true` when there was something to wait for. It
+     * waits on decodes only — never on a timer or an animation frame, which a hidden page slows.
      */
     picturesLanded?(): Promise<boolean>;
 
     decodePicture?(bytes: Uint8Array): Promise<DecodedPicture | null>;
-
-    applyEnvironment(frame: EnvironmentFrame, maps: EnvironmentMaps): void;
-    /**
-     * The same scene's frame after a write under the environment's pointers: intensity, rotation,
-     * colours and opacities — no texture rebuild. Bumps the scene version.
-     */
-    updateEnvironment(frame: EnvironmentFrame): void;
-
-    applyRenderSettingsMutations(mutations: readonly FilamentRenderSettingsMutation[], options?: {
-        readonly complete?: boolean;
-    }): void;
 
     readonly pixelationGrid: {
         readonly block: number;
@@ -588,11 +429,6 @@ declare interface FilamentEngineHandle {
         readonly columns: number;
         readonly rows: number;
     } | null;
-    /** The pixelation pass's render targets and textures now — 0 while it is off (leak checks). */
-    pixelationResources(): {
-        readonly targets: number;
-        readonly textures: number;
-    };
     /** Dispose all engine-owned resources and the engine itself. */
     dispose(): void;
 
@@ -600,35 +436,10 @@ declare interface FilamentEngineHandle {
 }
 
 
-declare interface FilamentLightMutation {
-    readonly lightId: string;
-    readonly property: 'intensity' | 'color' | 'range' | 'innerConeAngle' | 'outerConeAngle' | 'castShadows';
-    readonly component?: 0 | 1 | 2;
-    readonly value: number | boolean | readonly number[];
-}
-
-
 /** Filament rendering quality profile. */
 declare type FilamentQuality = 'editor' | 'production';
 
-/** One live render-settings write — see `CanonicalRenderSettingsMutation` (`frame/pointer-dispatch`). */
-declare interface FilamentRenderSettingsMutation {
-    readonly property: 'saturation' | 'fog_color' | 'bloom_strength' | 'pixelation_enabled' | 'pixelation_size';
-    readonly component?: 0 | 1 | 2;
-    readonly value: number | boolean | readonly number[];
-}
-
 declare type FilamentRuntime = typeof FilamentNs;
-
-/** The core's `PulseTable` as a host receives it (`PulseTableView`). */
-declare interface FlowPulseTable {
-    readonly rows: Float32Array;
-    readonly count: number;
-    readonly capacity: number;
-    readonly length: number;
-    readonly tail: number;
-    readonly spread: number;
-}
 
 declare interface FogOptions {
     enabled?: boolean;
@@ -694,167 +505,12 @@ export declare interface FrameSessionOptions {
     readonly pixelsPerPoint?: number | undefined;
     /**
      * `false` (the default): the session switches dithering, temporal anti-aliasing and dynamic
-     * resolution off over the host's render knobs, so the same scene state and time give the same
+     * resolution off over the host's render knobs, and before its first frame paints the standing scene
+     * until its screen-space reflections are its own, so the same scene state and time give the same
      * frame. `true` keeps the scene's settings — and then a frame may depend on the frames painted
      * before it.
      */
     readonly temporalEffects?: boolean | undefined;
-}
-
-/** Flat geometry streams as emitted by `RuntimeHandle.generatedGeometry` (WASM). */
-declare interface GeneratedMeshGeometry {
-    readonly topology: 'triangles' | 'lines';
-    readonly positions: Float32Array;
-    /** Empty for `lines`. */
-    readonly normals: Float32Array;
-    /** Empty for `lines`. */
-    readonly uvs: Float32Array;
-
-    readonly flow?: Float32Array | undefined;
-
-    readonly colors?: Float32Array | undefined;
-
-    readonly tangents?: Float32Array | undefined;
-    readonly indices: Uint32Array;
-    readonly epoch: number;
-
-    readonly groups?: readonly GeneratedMeshGroup[] | undefined;
-    /** `TEXCOORD_1` per vertex (2 each); absent / empty = gltfio's dummy (1, 1) in the gltfio layout. */
-    readonly uvs1?: Float32Array | undefined;
-    /**
-     * A file mesh drawn as gltfio draws its primitives (a scene built from the core's scene record):
-     * the attributes each primitive carries in the file — one per group, or one without groups.
-     * Present → {@link gltfioLayout}; absent → the procedural layout.
-     */
-    readonly primitives?: readonly PrimitiveAttributes[] | undefined;
-    /** Mesh-space box of the positions (the core's `bounds`); absent / `null` = computed here. */
-    readonly bounds?: {
-        readonly min: readonly number[];
-        readonly max: readonly number[];
-    } | null | undefined;
-    /**
-     * A file mesh's points / lines / strips (the core's `parts`): more primitives of the same
-     * renderable, each in its own buffers in gltfio's layout, drawn with its own Filament
-     * `PrimitiveType`. Absent / empty = the mesh's groups alone; a mesh of parts alone has no indices.
-     */
-    readonly parts?: readonly GeneratedMeshPart[] | undefined;
-    /**
-     * A file mesh's morph targets (glTF §3.7.2.2): one buffer over every primitive's vertices — the
-     * mesh's groups at offset 0, then each part — with each target's position deltas and tangent
-     * frames. Their count is the mesh's (at most {@link MAX_MORPH_TARGETS}).
-     */
-    readonly morphTargets?: readonly GeneratedMeshMorphTarget[] | undefined;
-    /**
-     * A skinned file mesh: `JOINTS_0` (4 per vertex, positions in its skin's joints — in its part's
-     * palette once cut) and `WEIGHTS_0` (4 per vertex). Both present → the renderable is skinned and
-     * bent by the palettes {@link GeneratedMeshSceneManager.setBones} hands it.
-     */
-    readonly joints?: Uint16Array | undefined;
-    readonly weights?: Float32Array | undefined;
-    /** Bones of an unsplit skin: its skin's joint count, the palette's length. */
-    readonly skinBones?: number | undefined;
-    /**
-     * A skin cut over 256 joints (the core's `skinParts`): one renderable per part, drawing its index
-     * range of its group with its own palette. Absent / empty = one renderable, `skinBones` bones.
-     */
-    readonly skinParts?: readonly GeneratedMeshSkinPart[] | undefined;
-
-    readonly stored?: StoredStreamsView | undefined;
-}
-
-
-declare interface GeneratedMeshGroup {
-    /** Palette slug of the pen; `null` = the trunk's material. */
-    readonly material: string | null;
-    readonly indexStart: number;
-    readonly indexCount: number;
-}
-
-
-declare interface GeneratedMeshMaterialParams {
-    readonly baseColor: readonly [number, number, number, number];
-    readonly metallic: number;
-    readonly roughness: number;
-
-    readonly emissive: readonly [number, number, number];
-
-    readonly emissiveColor?: readonly [number, number, number] | null | undefined;
-
-    readonly slug?: string | null | undefined;
-    readonly emissiveStrength?: number | null | undefined;
-
-    readonly baseColorTexture?: GeneratedMeshTextureRef | null | undefined;
-
-    readonly emissiveTexture?: GeneratedMeshTextureRef | null | undefined;
-
-    readonly alphaMode?: 'opaque' | 'mask' | 'blend' | 'add' | null | undefined;
-    readonly alphaCutoff?: number | null | undefined;
-
-    readonly thin?: boolean | undefined;
-
-    readonly diffuseTransmission?: number | null | undefined;
-    readonly diffuseTransmissionColor?: readonly [number, number, number] | null | undefined;
-
-    readonly diffuseTransmissionColorTexture?: GeneratedMeshTextureRef | null | undefined;
-
-    readonly rim?: {
-        readonly color: readonly [number, number, number];
-        readonly power: number;
-    } | null | undefined;
-}
-
-/** One morph target's deltas over a primitive's vertices (`xyz` each; empty = moves none). */
-declare interface GeneratedMeshMorphTarget {
-    readonly positions: Float32Array;
-    readonly normals: Float32Array;
-    readonly tangents: Float32Array;
-}
-
-/** A file mesh's point / line / strip primitive (one of the core's `parts`). */
-declare interface GeneratedMeshPart {
-    readonly topology: PartTopology;
-    readonly positions: Float32Array;
-    readonly normals: Float32Array;
-    readonly uvs: Float32Array;
-    readonly uvs1?: Float32Array | undefined;
-    readonly colors?: Float32Array | undefined;
-    readonly tangents?: Float32Array | undefined;
-    readonly indices: Uint32Array;
-    /** Which attributes it carries in the file; absent = none beside its positions. */
-    readonly attributes?: PrimitiveAttributes | undefined;
-    /** Its share of the mesh's morph targets, by target; a missing one moves none of it. */
-    readonly morphTargets?: readonly GeneratedMeshMorphTarget[] | undefined;
-
-    readonly stored?: StoredStreamsView | undefined;
-    readonly bounds?: {
-        readonly min: readonly number[];
-        readonly max: readonly number[];
-    } | null | undefined;
-}
-
-/** One part of a skin cut over 256 joints: its palette's number, its range and bone count. */
-declare interface GeneratedMeshSkinPart {
-    /** The palette's `part`. */
-    readonly part: number;
-    /** The group its range lies in (its material). */
-    readonly group: number;
-    readonly indexStart: number;
-    readonly indexCount: number;
-    /** Its palette's length. */
-    readonly bones: number;
-}
-
-
-declare interface GeneratedMeshTextureRef {
-    readonly uri: string;
-    readonly bytes: Uint8Array | null;
-    readonly mimeType?: string | null | undefined;
-    readonly magFilter?: number | null | undefined;
-    readonly minFilter?: number | null | undefined;
-    readonly wrapS?: number | null | undefined;
-    readonly wrapT?: number | null | undefined;
-    /** `TEXCOORD_n`; the built-in materials sample uv0 only (others warn once). */
-    readonly texCoord?: number | null | undefined;
 }
 
 /** The level in force: the localStorage key's while it lives, else the one set. */
@@ -864,23 +520,6 @@ export declare function getLogLevel(): LogLevel;
 declare interface GltfioLoader {
     createAsset(bytes: Parameters<FilamentNs.gltfio$AssetLoader['createAsset']>[0]): FilamentAsset | null;
     destroyAsset(asset: FilamentAsset): void;
-}
-
-/** Writes a palette look keeps for instances filled later, and whom to tell what came of them. */
-declare interface HeldPaletteWrites {
-    /** The live writes by the parameter each sets (`liveWrites`). */
-    readonly writes: ReadonlyMap<string, ParamWrite>;
-    /** Writes kept for scene-mesh instances (else built-in ones). */
-    readonly sceneMesh?: boolean | undefined;
-    /**
-     * Parameters the write moves that only the core computes (`MaterialWrite.coreOnly`): every
-     * built-in instance drawing the slug at the next render reports them as not drawn.
-     */
-    readonly coreOnly?: readonly string[] | undefined;
-    /** Nothing draws the slug at the next render (an unassigned material or a stale GLB). */
-    readonly miss: () => void;
-    /** The instances of `material` that draw the slug at the next render lack `parameters`. */
-    readonly lacking: (material: string, parameters: readonly string[]) => void;
 }
 
 /**
@@ -1032,314 +671,15 @@ export declare type LogHandler = (entry: LogEntry) => void;
 export declare type LogLevel = 'off' | 'error' | 'warning' | 'info' | 'debug';
 
 
-declare interface ManifestLightView {
-    readonly id: string;
-    readonly lightType: 'directional' | 'point' | 'spot';
-    /** RGB linear [0..1]. */
-    readonly color: readonly [number, number, number];
-    /** Lux (directional) or candela (point/spot). */
-    readonly intensity: number;
-
-    readonly range: number;
-    /** Spot inner cone half-angle (radians). */
-    readonly innerConeAngle: number;
-    /** Spot outer cone half-angle (radians). */
-    readonly outerConeAngle: number;
-    /** Whether the light casts shadows. */
-    readonly castShadows: boolean;
-
-    readonly position?: readonly [number, number, number] | null | undefined;
-
-    readonly rotation?: readonly [number, number, number] | null | undefined;
-    /**
-     * Pre-resolved world direction (directional/spot). Legacy/node-Euler fallback
-     * used only when `rotation` is absent; defaults applied if both absent.
-     */
-    readonly direction?: readonly [number, number, number] | null | undefined;
-
-    readonly parentEntity?: Entity_3 | null | undefined;
-
-    readonly carrierAnchored?: boolean | undefined;
-}
+declare type MaterialGlassProblemCode = 'material.glass-simplified';
 
 
-declare type MaterialGraphFamily = "mesh" | "generated" | "instanced";
-
-
-declare type MaterialGraphFamily_2 = 'mesh' | 'generated' | 'instanced';
-
-/** One texture array: its sampler uniform, colour space, size and `manifest.textures[]` layers. */
-declare interface MaterialGraphGroup {
-    readonly sampler: string;
-    readonly srgb: boolean;
-    readonly width: number;
-    readonly height: number;
-    readonly textures: readonly number[];
-
-    readonly hostImage?: string | undefined;
-    /** The app's picture the slot shows now: `(hostImage, revision)` at its own size. */
-    readonly picture?: MaterialGraphPicture | undefined;
-}
-
-/** The app's picture a photo slot shows (`HostPicture` of the runtime). */
-declare interface MaterialGraphPicture {
-    readonly revision: number;
-    readonly width: number;
-    readonly height: number;
-}
-
-/** A host picture's pixels (`HostPicture` of `../images/host-picture-store.ts`). */
-declare interface MaterialGraphPixels {
-    readonly width: number;
-    readonly height: number;
-    readonly rgba: Uint8Array;
-}
-
-/** What the host gives the manager for one scene. */
-declare interface MaterialGraphSource {
-    /** The core's generated material of `slug` on `family`; `undefined` = the built-in path. */
-    graph(slug: string, family: MaterialGraphFamily_2): MaterialGraphView | undefined;
-
-    missed(slug: string, family: MaterialGraphFamily_2): boolean;
-    /** Its uniforms at the scene's current values (`objectSeed` excluded, `maskThreshold` included). */
-    values(slug: string, family: MaterialGraphFamily_2): Readonly<Record<string, readonly number[]>> | undefined;
-    /** The package (the `.trd` asset or the editor's compile); `null` = none, the built-in path. */
-    packageBytes(view: MaterialGraphView): Uint8Array | null | Promise<Uint8Array | null>;
-    /** A package's Filament version and backends, read without loading it (`materialPackageInfo`). */
-    packageInfo(bytes: Uint8Array): {
-        readonly version: number;
-        readonly backends: readonly string[];
-    } | undefined;
-    /** `manifest.textures[index]`: its picture bytes and glTF sampler. */
-    texture(index: number): GeneratedMeshTextureRef | null;
-    /** The `objectSeed` of the object `uid` (`materialObjectSeed`). */
-    objectSeed(uid: string): number;
-
-    hostPicture?(name: string, revision: number): MaterialGraphPixels | undefined;
-
-    refused?(slug: string, family: MaterialGraphFamily_2, view: MaterialGraphView, reason: string): void;
-}
-
-/** The generated material a palette slug draws with on one family (`RuntimeHandle.materialGraph`). */
-declare interface MaterialGraphView {
-    readonly packageUri: string;
-    readonly hash: string;
-    readonly name: string;
-
-    readonly blending: 'opaque' | 'masked' | 'transparent' | 'add';
-    /** Renderables drawn with it cast shadows; `false` for `add` and a shadow catcher. Absent = they do. */
-    readonly castShadows?: boolean | undefined;
-    /** Renderables drawn with it receive shadows; `false` for `add`. Absent = as `castShadows`. */
-    readonly receiveShadows?: boolean | undefined;
-
-    readonly screenRefraction?: boolean | undefined;
-    readonly requires: readonly string[];
-
-    readonly instanceColors?: boolean | undefined;
-    readonly groups: readonly MaterialGraphGroup[];
-    readonly params: readonly {
-        readonly name: string;
-        readonly kind: 'float' | 'float3' | 'float4';
-    }[];
-}
-
-/** Filament's `gltfio::MaterialKey`, field for field (`tride_core::material_graph::MaterialKey`). */
-declare interface MaterialKeyView {
-    readonly doubleSided: boolean;
-    readonly unlit: boolean;
-    readonly hasVertexColors: boolean;
-    readonly hasBaseColorTexture: boolean;
-    readonly hasNormalTexture: boolean;
-    readonly hasOcclusionTexture: boolean;
-    readonly hasEmissiveTexture: boolean;
-    readonly useSpecularGlossiness: boolean;
-    readonly alphaMode: 'opaque' | 'mask' | 'blend';
-    readonly enableDiagnostics: boolean;
-    readonly hasMetallicRoughnessTexture: boolean;
-    readonly metallicRoughnessUv: number;
-    readonly baseColorUv: number;
-    readonly hasClearCoatTexture: boolean;
-    readonly clearCoatUv: number;
-    readonly hasClearCoatRoughnessTexture: boolean;
-    readonly clearCoatRoughnessUv: number;
-    readonly hasClearCoatNormalTexture: boolean;
-    readonly clearCoatNormalUv: number;
-    readonly hasClearCoat: boolean;
-    readonly hasTransmission: boolean;
-    readonly hasTextureTransforms: boolean;
-    readonly emissiveUv: number;
-    readonly aoUv: number;
-    readonly normalUv: number;
-    readonly hasTransmissionTexture: boolean;
-    readonly transmissionUv: number;
-    readonly hasSheenColorTexture: boolean;
-    readonly sheenColorUv: number;
-    readonly hasSheenRoughnessTexture: boolean;
-    readonly sheenRoughnessUv: number;
-    readonly hasVolumeThicknessTexture: boolean;
-    readonly volumeThicknessUv: number;
-    readonly hasSheen: boolean;
-    readonly hasIor: boolean;
-    readonly hasVolume: boolean;
-    readonly hasDispersion: boolean;
-    readonly hasSpecular: boolean;
-    readonly hasSpecularTexture: boolean;
-    readonly hasSpecularColorTexture: boolean;
-    readonly specularTextureUv: number;
-    readonly specularColorTextureUv: number;
-    readonly hasRetroreflection: boolean;
-    readonly hasRetroreflectionTexture: boolean;
-    readonly retroreflectionUv: number;
-    readonly hasIridescenceTexture: boolean;
-    readonly iridescenceUv: number;
-    readonly hasIridescenceThicknessTexture: boolean;
-    readonly iridescenceThicknessUv: number;
-    readonly hasIridescence: boolean;
-    readonly anisotropyUv: number;
-    readonly hasAnisotropyTexture: boolean;
-    readonly diffuseTransmissionUv: number;
-    readonly hasAnisotropy: boolean;
-    readonly diffuseTransmissionColorUv: number;
-    readonly hasDiffuseTransmissionTexture: boolean;
-    readonly hasDiffuseTransmissionColorTexture: boolean;
-    readonly hasDiffuseTransmission: boolean;
-}
-
-
-declare type MaterialPackageProblemCode = 'material.package-missing' | 'material.package-stale' | 'material.package-version' | 'material.package-refused' | 'material.package-renderer-refused';
-
-/**
- * Live wrapper around a per-canvas Filament engine. All resources are
- * tracked so {@link FilamentEngineHandle.dispose} releases them in a
- * safe order.
- */
-
-declare interface MaterialPaletteEntry {
-    readonly baseColor?: readonly number[] | null | undefined;
-    readonly emissive?: readonly number[] | null | undefined;
-    readonly emissiveStrength?: number | null | undefined;
-    readonly attenuationColor?: readonly number[] | null | undefined;
-    readonly attenuationDistance?: number | null | undefined;
-}
-
-/** What {@link FilamentEngineHandle.rekeyMaterial} did: the instances made again, or why none. */
-declare type MaterialRekey = {
-    readonly changed: number;
-} | {
-    readonly problem: string;
-};
-
-
-/**
- * What a path B material draws without, and why: values its key asks for that the scene record
- * does not carry (`missing`), a picture of its maps (`slots`) the scene does not hold (`absent`)
- * or that could not be decoded, or a changed key Filament made no instance for (`kept`: the
- * instances still drawn with the old key).
- */
-declare type MaterialShortfall = {
-    readonly kind: 'uncarried';
-    readonly missing: readonly string[];
-} | {
-    readonly kind: 'picture';
-    readonly uri: string;
-    readonly slots: readonly string[];
-    readonly absent: boolean;
-} | {
-    readonly kind: 'key';
-    readonly kept: number;
-};
-
-declare interface ModuleInstanceBatch {
-    readonly datablockUid: string;
-    /**
-     * Decoded mesh; required the first time `datablockUid` is seen. Afterwards `null` keeps the
-     * cached GPU mesh, a mesh with another `contentHash` replaces it (every batch on that
-     * datablock is rebuilt on the new buffers — an edited datablock lands without a reload).
-     */
-    readonly mesh: ModuleMeshView | null;
-    /** Flat column-major `mat4[]`, local to the host (`MODULE_TRANSFORM_STRIDE` each). Empty = hide. */
-    readonly transforms: Float32Array;
-
-    readonly colors?: Uint16Array | null | undefined;
-    /** Palette slug of the datablock's material + its entry (built-in material params). */
-    readonly materialSlug?: string | null | undefined;
-    readonly materialParams?: GeneratedMeshMaterialParams | null | undefined;
-}
-
-/** One datablock decoded by the core (`datablockMesh` / `datablock_mesh`). */
-declare interface ModuleMeshView {
-    readonly positions: Float32Array;
-    readonly normals: Float32Array;
-    readonly uvs: Float32Array;
-
-    readonly colors?: Float32Array | undefined;
-
-    readonly tangents?: Float32Array | undefined;
-    readonly indices: Uint32Array;
-    readonly material: string | null;
-
-    readonly contentHash: string;
-}
+declare type MaterialPackageProblemCode = 'material.package-missing' | 'material.package-stale' | 'material.package-version' | 'material.package-refused' | 'material.picture-refused' | 'material.package-renderer-refused';
 
 declare interface MsaaOptions {
     enabled?: boolean;
     sampleCount?: number;
 }
-
-
-declare interface PaletteInstances {
-    readonly instances: readonly FilamentNs.MaterialInstance[];
-    /**
-     * Those of `instances` a scene mesh wears as its glTF material (path B's standard instances):
-     * the core's alone — they take its `gltf/{name}` parameters, not the look's fields (L3).
-     */
-    readonly sceneMesh?: ReadonlySet<FilamentNs.MaterialInstance> | undefined;
-    /**
-     * Flow instances of pulsed trunks wearing this look whose pulses have no look of their own: a
-     * write recolours their pulse surface too (`pulseSurfaceWrites`), after the trunk's factors.
-     */
-    readonly pulseSurfaces?: readonly FilamentNs.MaterialInstance[] | undefined;
-    readonly emissiveStrength: number;
-    /** The palette entry the instances were filled from — what a lone live write folds with. */
-    readonly authored?: MaterialPaletteEntry | undefined;
-    /**
-     * Keep a live write, by the parameter it sets, for instances filled later: the look's built-in
-     * ones, or with `sceneMesh` the scene-mesh ones. Each family keeps what it took — a parameter,
-     * the cut-off, the double side — and an instance made later takes it all (`applyLive`).
-     */
-    remember(parameter: string, write: ParamWrite, sceneMesh?: boolean): void;
-}
-
-/**
- * One Filament parameter write a material write turns into (`filament-material-apply.ts`); kept
- * live by the parameter it sets (`_maskThreshold` / `_doubleSided` for the instance state).
- */
-declare type ParamWrite = {
-    readonly kind: 'float';
-    readonly name: string;
-    readonly value: number;
-} | {
-    readonly kind: 'float3';
-    readonly name: string;
-    readonly value: [number, number, number];
-} | {
-    readonly kind: 'float4';
-    readonly name: string;
-    readonly value: [number, number, number, number];
-} | {
-    readonly kind: 'mat3';
-    readonly name: string;
-    readonly value: number[];
-} | {
-    readonly kind: 'doubleSided';
-    readonly value: boolean;
-} | {
-    readonly kind: 'maskThreshold';
-    readonly value: number;
-};
-
-/** How a file primitive's indices assemble (the core's `MeshTopology`). */
-declare type PartTopology = 'triangles' | 'lines' | 'points' | 'line_strip' | 'triangle_strip';
 
 
 declare interface PixelationOptions {
@@ -1358,6 +698,15 @@ declare interface PixelCostAnswer {
 
 /** What draws a material (WASM `MaterialGraphFamily`). */
 declare type PixelCostFamily = 'mesh' | 'generated' | 'instanced';
+
+/** The view's packages (`materials/pixel-cost-materials.ts`). */
+declare interface PixelCostMaterials {
+    readonly plain: () => Uint8Array;
+    readonly add: () => Uint8Array;
+    readonly instanced: () => Uint8Array;
+    readonly instancedAdd: () => Uint8Array;
+    readonly ramp: () => Uint8Array;
+}
 
 /** `slug` (`null`: the default look) drawn on `family` → the core's answer; `undefined` unknown. */
 declare type PixelCostOf = (slug: string | null, family: PixelCostFamily) => PixelCostAnswer | undefined;
@@ -1397,17 +746,11 @@ export declare type PointerPhase = Parameters<ScenePlayer['pointer']>[0];
 
 declare type PointerPhase_2 = "down" | "move" | "up" | "cancel";
 
-declare interface PreparedScene {
-    readonly id: number;
-}
-
-/** Which attributes a glTF primitive carries in its file (the core's `VertexAttributesView`). */
-declare interface PrimitiveAttributes {
-    readonly normals: boolean;
-    readonly uv0: boolean;
-    readonly tangents: boolean;
-    readonly colors: boolean;
-}
+/** The SDK preset `name`'s IBL KTX, and its skybox when `wantSkybox`: the host's. */
+declare type PresetLoader = (name: string, wantSkybox: boolean) => Promise<{
+    readonly iblKtx: Uint8Array;
+    readonly skyboxKtx: Uint8Array | null;
+}>;
 
 declare type QualityLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'ULTRA';
 
@@ -1492,12 +835,6 @@ declare interface RenderSize_2 {
 
 declare type RenderSizeArgs = [width: number, height: number, pixelsPerPoint?: number | undefined] | [size: null];
 
-declare interface RouteProblem {
-    readonly pointer: string;
-    readonly code: 'expression-eval-failed' | 'unsupported-target' | 'node-not-found' | 'value-shape-mismatch';
-    readonly message: string;
-}
-
 
 export declare type RuntimeBuild = 'full' | 'lite';
 
@@ -1557,15 +894,8 @@ declare interface SceneEvent_2 {
     payload: Record<string, number | boolean | string>;
 }
 
-/**
- * A scene's materials from the core's scene record (path B): the record's `materials`, a picture's
- * bytes by archive path, and who hears of a material drawn short of what it asks for.
- */
-declare interface SceneMaterialSource {
-    readonly materials: readonly SceneRecordMaterial[];
-    readonly image: (uri: string) => Uint8Array | null;
-    readonly partial: (slug: string, shortfall: MaterialShortfall) => void;
-}
+
+declare type SceneLookProblemCode = 'environment.map-without-diffuse' | 'environment.light-not-built' | 'environment.sky-not-drawn' | 'view.grading-not-built' | 'view.pixelation-not-built';
 
 declare class ScenePlayer {
     /** Replaced by `restoreRenderer` once the canvas' WebGL context is back. */
@@ -1575,21 +905,32 @@ declare class ScenePlayer {
     private readonly filament;
     private readonly canvas;
     private readonly options;
+    /** The host's presets, kept for the executor of a renderer restored later. */
+    private readonly presets;
     private runtime;
     /** The module `runtime` lives in: its core notices are taken after each tick. */
     private core;
     /** How many of the page's core notices (`core-notices.ts`) this player has handed to `onProblem`. */
     private coreNoticeCursor;
     private readonly stopNotices;
-    /** The skins' last palettes when the context was lost: the restored stage bends with them. */
-    private lostPalettes;
     /** The runtime's default camera at the canvas' last aspect; `null` while a scene camera is active. */
     private defaultView;
-    /** The loaded scene's CPU copies, for `restoreRenderer`. */
-    private source;
-    /** The canvas' WebGL context is gone: the engine is disposed, the runtime and `source` kept. */
+    /** The camera as last set on an engine; `null` before the first. */
+    private cameraSet;
+    /** The loaded scene's manifest as the runtime read it, for `restoreRenderer`. */
+    private manifest;
+    /** The canvas' WebGL context is gone: the engine is disposed, the runtime and `manifest` kept. */
     private rendererLost;
+    /** Loads in flight: each says itself what it ends with. */
+    private loads;
+    /** The engine whose refused program the host has heard of. */
+    private refusedOn;
     private elapsedNs;
+    /**
+     * The scene on the stage is still to show its first whole frame: the loop gives it no time until
+     * then (`play`). A new executor of a scene already shown (a late preset) does not set it.
+     */
+    private opening;
     private rafId;
     private lastFrameMs;
 
@@ -1607,19 +948,46 @@ declare class ScenePlayer {
     private frameSize;
     /** The frame the engine was last told; `null` before the first and for a new engine. */
     private sized;
+    /** The size asked for while the canvas keeps the last picture (`sizeFrame`). */
+    private heldSize;
     /** The open frame session (`beginFrames`); `null` = none. */
     private openFrames;
     /** A standing scene's frame for the host's changes is on its way (`showHostChange`). */
     private hostFrameQueued;
+    /** Steps taken so far: whether another came since (`paintRefused`). */
+    private hostSteps;
+    /** `settle` has an animation frame coming. */
+    private settling;
+    /** Somebody may look at the canvas (`setOnScreen`). */
+    private onScreen;
+    /** What that frame does before it is drawn: the most any change of the task asked for. */
+    private hostFrame;
+    /**
+     * A load committed its scene and yields before its first tick (`yieldAfterResources`): no other
+     * step ticks the new scene first — the loop's, a host change's.
+     */
+    private firstTickDue;
     /** That frame's own tick is running: a change its handlers make waits for an animation frame. */
     private inHostFrame;
     private readonly eventHandlers;
     private readonly stateHandlers;
     private readonly inputHandlers;
+    /** What the ticks told the app and it has not heard yet, in order: the core says each thing once. */
+    private untold;
+    /** The frames being made now, one inside another when a callback of the app steps the scene. */
+    private framesDeep;
+    /** `deliver` is at its queue: a frame a handler makes adds to it and leaves the telling to it. */
+    private telling;
+    /** What the app's `onProblem` threw in a frame or its telling, for the caller once both are done. */
+    private appThrew;
     private readonly warned;
     /** `code:pointer` of the problems already reported to `onProblem` since the last load. */
     private readonly reported;
     private disposed;
+
+    private readonly cutNames;
+    private readonly cutName;
+    private readonly stopCutNames;
 
     private readonly audio;
 
@@ -1629,7 +997,8 @@ declare class ScenePlayer {
     private static start;
     /**
      * The archive's bytes → the scene on the canvas, its first frame applied and its first pictures
-     * on. A load the page's policy ended names what it refused (`PolicyRefusalError`).
+     * on. A load the page's policy ended names what it refused (`PolicyRefusalError`); one the
+     * canvas lost its WebGL context in rejects (`CONTEXT_LOST_WHILE_LOADING`).
      */
     load(archive: Uint8Array): Promise<void>;
     private loadArchive;
@@ -1659,6 +1028,13 @@ declare class ScenePlayer {
     loseRenderer(): void;
 
     nodeWorlds(): Record<string, number[]>;
+
+    lightWorlds(): Record<string, number[]>;
+    /**
+     * The slug of the scene camera the frame is drawn through, `null` for the host's default view. Its
+     * eye is the translation of `nodeWorlds()[id]`. For checks.
+     */
+    activeCameraId(): string | null;
     /**
      * The core's world matrix of every node of the loaded scene — its node table after the last tick
      * (`RuntimeHandle.nodeWorlds`, column-major, 16 numbers) — by node uid; no lights or cameras (the
@@ -1667,53 +1043,83 @@ declare class ScenePlayer {
      */
     coreNodeWorlds(): Record<string, number[]>;
     /**
-     * The check mode of the skins (the parity gate): the core's last palette of every skinned mesh
-     * part against the bones gltfio's animator would set from the worlds this renderer composed
-     * (`checkBonePalettes`); `null` without a scene or a palette.
+     * The core's instance matrices of generator `id`'s clones after the last tick (column-major
+     * `mat4[]`, local to the host; every module symbol's in turn): the rows it packs
+     * into the frame. For checks; `null` without a scene or clones of `id`.
      */
-    bonePaletteCheck(): BonePaletteCheck | null;
+    coreCloneMatrices(id: string): Float32Array | null;
     /** `loseRenderer` ran and `restoreRenderer` has not finished yet. */
     get isRendererLost(): boolean;
-
+    /**
+     * Whether `restoreRenderer` can continue the scene where it stood: always, a new executor's first
+     * frame is the scene's whole state. Kept for the web bridge's API.
+     */
     get keepsStateOnRestore(): boolean;
     /**
      * The canvas' WebGL context is back (`webglcontextrestored`): a new engine on the same canvas,
-     * the scene built on it again from the CPU copies, and — the runtime handing out its whole state
-     * — its first frame shows the scene where it stood; the loop is the host's to resume (`play`).
+     * the scene built on it again from the runtime, whose first frame there is whole and shows the
+     * scene where it stood; the loop is the host's to resume (`play`).
      * Resolves `true` once drawn, `false` when the context was lost again meanwhile. Throws when the
      * player is disposed, and what building the engine throws.
      */
     restoreRenderer(): Promise<boolean>;
-    /** The stage on `engine`: its problems are the player's, its node materials see the app's pictures. */
+    /**
+     * The stage on `engine`: its problems are the player's, it sees the app's pictures. It needs the
+     * executor in `filament.js`.
+     */
     private stageOn;
+    /**
+     * The frame executor's counts of the shown scene (records carried out, refused and skipped by
+     * kind, objects alive), for checks; `null` without a scene.
+     */
+    frameExecutorCounts(): ExecCounts | null;
     /**
      * `pending` built and shown from the next render (the swap lands in it, whatever the first tick
      * moves); the runtime is told the host's view of it — the default camera unless a scene camera
      * is active — and the page's scroll.
      */
     private showScene;
-    /**
-     * Advance the scene by `dtSec` (clamped to 100 ms), apply the frame and draw it. `true` when a
-     * frame was painted; `false` when there is no scene to draw (none loaded, the context lost, the
-     * player disposed), the runtime threw (a problem says so), nothing changed since the last
-     * painted frame, or Filament asked to skip the frame — the state has advanced all the same, and
-     * `renderNow({ neverSkip: true })` paints it.
-     */
+
     tick(dtSec: number): boolean;
-    /** `tick` painting with `options`; a step shows the host's changes so far (`showHostChange`). */
-    private step;
     /**
-     * A host change — an input, a batch, a trigger, the size, the density, the render knobs — on a
-     * standing scene (the loop not running): it draws nothing by itself, so one frame shows the
-     * change, as a paused editor preview does — a tick with no time passing (the writes land, the
-     * state machine takes a trigger), painted though Filament may ask to skip it (a resize has
-     * cleared the canvas). The changes of one task are one frame, at the end of the task (a
-     * microtask: before the browser shows the canvas a resize cleared); a `tick` or `advance` of
-     * the host's own in that task shows them and takes its place. A change a handler of that tick
-     * makes waits for the next animation frame, so handlers that answer each other never hold the
-     * page. Playing, inside a frame session (its host steps the scene), disposed: nothing.
+     * The frame of the host's own step that Filament asked to skip: its host may take no other (the
+     * loop not running), and the change would stay unseen. It is painted two animation frames later,
+     * unless a step or a paint came by then: a host with a loop of its own keeps Filament's pace.
      */
+    private paintRefused;
+
+    private settle;
+    /**
+     * Whether the canvas is on screen; it is until told otherwise. Off it a standing picture does not
+     * settle: a change draws its one frame, and the rest are drawn once the canvas is back.
+     */
+    setOnScreen(onScreen: boolean): void;
+    /** Nobody else draws the frames the picture still takes: no loop, no session, a scene to look at. */
+    private settles;
+    /** The engine holds a change no frame shows, though the scene may be drawn. */
+    private refusedFrame;
+
+    private step;
+    private stepNow;
+    /** What a tick or a host script answered: its problems said, its changes applied and drawn. */
+    private showTick;
+
+    private inFrame;
+    /**
+     * `p` to the app. Its `onProblem` that throws inside a frame or the telling after it ends neither:
+     * the core hands out the changes and the signals of a tick once, so they are applied, drawn and
+     * told first (`inFrame`).
+     */
+    private say;
+    /** A throw of the app's own `onProblem` behind another the caller hears: in the log. */
+    private warnSecond;
+
     private showHostChange;
+    /**
+     * The frame that stands packed again for the executor and drawn, no tick; `false`, nothing done:
+     * only a tick packs it (`ExecutorStage.packStill`).
+     */
+    private showStill;
 
     advance(scriptJson: string): {
         readonly stopped: {
@@ -1721,7 +1127,7 @@ declare class ScenePlayer {
             reason: string;
         } | null;
     } | null;
-    /** Start the loop. Throws while a frame session is open: its host steps the scene itself. */
+
     play(): void;
     pause(): void;
     get isPlaying(): boolean;
@@ -1751,13 +1157,12 @@ declare class ScenePlayer {
     get sceneRenderSettings(): RenderSettings | null;
     /** The knobs the core lays: the host's, and over them a frame session's `temporalEffects: false`. */
     private drawnKnobs;
-    /** What the scene is drawn with: the core's laying of the knobs over the scene's settings. */
-    private drawnRenderSettings;
     /**
      * Draw the current state again (a resize, a probe) without advancing the clock; `true` when a
      * frame was painted. Filament asks to skip a frame while the GPU has not finished the frame two
      * frames back — in one task, every frame after the second (`RenderOptions`): `false` then,
-     * unless `neverSkip` is set, which paints it.
+     * unless `neverSkip` is set, which paints it. It counts as a change: a standing picture settles
+     * after it anew.
      */
     renderNow(options?: RenderOptions_2): boolean;
     /** Write input `name` for the next tick; a standing scene shows it in one frame. */
@@ -1782,6 +1187,8 @@ declare class ScenePlayer {
     get renderSize(): RenderSize_2 | null;
 
     beginFrames(options: FrameSessionOptions): FrameSession;
+
+    private beginAnew;
     /** The open frame session; `null` when none is. */
     get frames(): FrameSession | null;
     pointer(phase: PointerPhase_2, x: number, y: number): void;
@@ -1851,8 +1258,8 @@ declare class ScenePlayer {
     /** A source the player made: attached, or disposed when the player went or the input is refused. */
     private adopt;
     /**
-     * A tick's output on the stage; a switch of the active camera (`/scene/active_camera`) tells the
-     * runtime the host's view again — the default one while no scene camera is active.
+     * A tick's output on the stage; a switch (`/scene/active_camera`) between a scene camera and none
+     * tells the runtime the host's view again: the default one while no scene camera is active.
      */
     private applyTick;
 
@@ -1866,17 +1273,22 @@ declare class ScenePlayer {
 
     private sizeFrame;
     private render;
+
+    private stopRefused;
     /** Width / height of the drawing buffer — the aspect the camera is applied with. */
     private canvasAspect;
     /** The default camera's pose at `aspect`; the runtime is asked again only when it changed. */
     private defaultPose;
-    /** The view's camera: the stage's lens through its node, else the runtime's default framing. */
+
     private applyCamera;
     /** The runtime picks in the canvas' CSS space; a host camera only while no scene camera is active. */
     private pushScroll;
 
     private tellFrame;
     private pushViewport;
+    /** A tick's signals behind those not told yet: its state changes, its events, its input changes. */
+    private keepSignals;
+
     private deliver;
     /**
      * `value` to every handler of one kind. A handler that throws does not stop the others or the
@@ -1897,6 +1309,8 @@ declare class ScenePlayer {
      * `onProblem` nothing more: `pullCoreNotices` wrote them to the log.
      */
     private deliverCoreNotices;
+
+    private heardCutName;
     private problem;
 
     private imageProblem;
@@ -1924,7 +1338,7 @@ declare interface ScenePlayerOptions {
 
     readonly contextAttributes?: ContextAttributes_2 | undefined;
     /** The SDK IBL presets, when the host serves them. */
-    readonly presetEnvironment?: EnvironmentSources['preset'] | undefined;
+    readonly presetEnvironment?: PresetLoader | undefined;
     /**
      * Every problem the frame or the runtime reports; default: the log (`warning`), once per
      * pointer. The core's notices (pointer `core`, code `core.notice`) come here whatever the log's
@@ -1937,103 +1351,11 @@ declare interface ScenePlayerProblem {
     /** What the problem is about: a pointer, `<tick>`, `audio.<input>` / `image.<input>` / `text.<input>`. */
     readonly pointer: string;
     /** `host`: something the page itself did — an attribute, a call the element could not take. */
-    readonly code: RouteProblem['code'] | 'diagnostic' | 'runtime' | 'audio' | 'image' | 'host' | 'text.missing-glyphs' | 'camera.unknown' | typeof CORE_NOTICE | MaterialPackageProblemCode;
+    readonly code: 'diagnostic' | 'runtime' | 'audio' | 'image' | 'host' | 'text.missing-glyphs' | 'camera.unknown' | 'scene.first-frame-stalled' | 'filament.cut' | 'renderer.program-refused' | typeof CORE_NOTICE | MaterialPackageProblemCode | MaterialGlassProblemCode | SceneLookProblemCode;
     readonly message: string;
 }
 
 export declare type SceneProblem = ScenePlayerProblem;
-
-/**
- * Canonical manifest-nodeId → Filament-entity projection.
- * Single source of truth for all entity lookups (L-ARCH-OneLookupPath).
- */
-declare class SceneProjection {
-    private readonly entries;
-    private readonly reverse;
-    /** Get primary entity for a manifest node. */
-    get(nodeId: string): Entity_2 | null;
-    /** Get all entities for a manifest node (multi-primitive hide/show). */
-    getAll(nodeId: string): readonly Entity_2[] | null;
-    /** Whether a manifest node has a mapped entity. */
-    has(nodeId: string): boolean;
-    /** Reverse lookup: Filament entity → manifest nodeId (for GPU picking). */
-    resolveEntity(entity: Entity_2): string | null;
-    /** Register entity for a manifest node: the place table's, or a node restored after undo. */
-    set(nodeId: string, primary: Entity_2, all?: readonly Entity_2[]): void;
-    /**
-     * Add pick/hide entities to an existing entry's `all` (idempotent by entity id;
-     * the primary is untouched). Returns `true` when membership grew. No entry →
-     * `false` (a glyph manager must never mint a primary).
-     */
-    augment(id: string, entities: readonly Entity_2[]): boolean;
-    /**
-     * Remove pick/hide entities from an entry's `all` (the primary is never
-     * removed). Returns `true` when membership shrank; no entry → `false`.
-     */
-    detach(id: string, entities: readonly Entity_2[]): boolean;
-    /** Remove entry for a deleted/hidden node. */
-    delete(nodeId: string): void;
-    /** Number of mapped nodes. */
-    get size(): number;
-    /** Clear all entries (used on scene reload). */
-    clear(): void;
-}
-
-
-declare type SceneRecordDrawForm = "standard" | "built_in" | "graph";
-
-declare interface SceneRecordMaterial {
-    slug: string;
-    mesh: SceneRecordDrawForm;
-    generated: SceneRecordDrawForm;
-    instanced: SceneRecordDrawForm;
-
-    standard: {
-        params: { name: string; value: number[] }[];
-        maps: { slot: string; texture: SceneRecordTexture; srgb: boolean }[];
-        doubleSided: boolean;
-        alphaMode: "opaque" | "mask" | "blend";
-        alphaCutoff: number | null;
-    } | null;
-    /** When `generated` or `instanced` is `built_in`: the built-in material's parameters. */
-    builtIn: {
-        baseColor: [number, number, number, number];
-        metallic: number;
-        roughness: number;
-        emissive: [number, number, number];
-        baseColorTexture: SceneRecordTexture | null;
-        emissiveTexture: SceneRecordTexture | null;
-        alphaMode: "mask" | "blend" | "add" | null;
-        alphaCutoff: number | null;
-        diffuseTransmission: number | null;
-        diffuseTransmissionColor: [number, number, number] | null;
-        diffuseTransmissionColorTexture: SceneRecordTexture | null;
-        rimColor: [number, number, number] | null;
-        rimPower: number | null;
-
-        thin: boolean;
-    } | null;
-    /** One per family drawn `graph`; the package `null` when the scene keeps none there. */
-    graphs: {
-        family: MaterialGraphFamily;
-        packageUri: string | null;
-        hash: string | null;
-        name: string | null;
-        problem: string | null;
-    }[];
-}
-
-declare interface SceneRecordTexture {
-    /** Position in `images`. */
-    image: number;
-    uri: string;
-    mimeType: string | null;
-    magFilter: number | null;
-    minFilter: number | null;
-    wrapS: number | null;
-    wrapT: number | null;
-    texCoord: number;
-}
 
 /** The scene's render settings as its designer set them, every default filled in. */
 export declare type SceneRenderSettings = NonNullable<ScenePlayer['sceneRenderSettings']>;
@@ -2100,29 +1422,6 @@ declare interface StateChange_2 {
     transition: string;
 }
 
-
-declare interface StoredStreamsView {
-    readonly positions?: StoredStreamView;
-    readonly uvs?: StoredStreamView;
-    readonly uvs1?: StoredStreamView;
-    readonly colors?: StoredStreamView;
-    readonly weights?: StoredStreamView;
-}
-
-/**
- * One vertex stream as the file stores it, for Filament's vertex buffer as gltfio sets it: the
- * `AttributeType` of `component` × `components`, `normalized`, byte stride `stride`.
- */
-declare interface StoredStreamView {
-    readonly component: 'i8' | 'u8' | 'i16' | 'u16';
-    readonly normalized: boolean;
-    readonly components: 2 | 3 | 4;
-    /** Bytes per vertex: the components padded to a multiple of 4. */
-    readonly stride: number;
-    /** Little-endian rows, one per vertex. */
-    readonly bytes: Uint8Array;
-}
-
 declare type SwapChain = FilamentNs.SwapChain;
 
 declare interface TaaOptions {
@@ -2171,10 +1470,15 @@ export declare class TrideScene {
     /**
      * A `.trd` by URL or bytes → the scene on the canvas, its first frame applied. A download still on
      * its way when the scene is disposed, or another `load` starts, is stopped (the promise rejects
-     * with an `AbortError`). Rejects while a frame session is open: the scene shown stays loaded.
+     * with an `AbortError`). Rejects while a frame session is open: the scene shown stays loaded; and
+     * when the browser took the canvas' WebGL context meanwhile: load again once it is back.
      */
     load(source: SceneSource): Promise<void>;
-    /** Start the loop. Throws while a frame session is open: its page steps the scene itself. */
+    /**
+     * Start the loop. Throws while a frame session is open: its page steps the scene itself. A scene
+     * loaded while the loop runs starts from its beginning with its first frame shown: the loop gives
+     * it no time before.
+     */
     play(): void;
     pause(): void;
     get isPlaying(): boolean;
@@ -2203,7 +1507,9 @@ export declare class TrideScene {
     /**
      * One step of `dtSec` seconds outside the loop (a host that drives its own clock). `true` when
      * a frame was painted; on `false` the scene has advanced all the same (nothing changed, or the
-     * renderer asked to skip the frame) and `renderNow({ neverSkip: true })` paints it.
+     * renderer asked to skip the frame) and `renderNow({ neverSkip: true })` paints it. With
+     * screen-space reflections or temporal anti-aliasing a scene that stopped changing is painted a
+     * few steps more, until its picture has settled.
      */
     tick(dtSec: number): boolean;
     /** A host script to its end as one frame; `stopped` names an early stop. */
@@ -2211,7 +1517,8 @@ export declare class TrideScene {
     /**
      * Paint the current state again; `true` when a frame was painted. The renderer asks to skip a
      * frame the GPU is not ready for — in one task, every frame after the second: `false` then,
-     * unless `neverSkip` is set, which paints it.
+     * unless `neverSkip` is set, which paints it. It counts as a change: a standing picture settles
+     * after it anew.
      */
     renderNow(options?: RenderOptions): boolean;
     /**
@@ -2653,6 +1960,8 @@ export declare class TrideSceneElement extends ElementBase {
      * is a `tride-error`. A load, `src` change or dispose meanwhile wins.
      */
     private restoreScene;
+    /** The scene on the page cannot go on: it goes, and the element ends in `error`. */
+    private stopScene;
     /** A source kept for every scene; the loaded scene hears it now (its refusal throws to the caller). */
     private keepAudio;
     /** A loaded scene hears a kept source; a refusal is a problem (nobody awaits it). */
@@ -2737,7 +2046,7 @@ export declare class TrideSceneElement extends ElementBase {
 export declare type TrideSceneElementStatus = 'idle' | 'loading' | 'ready' | 'playing' | 'paused' | 'error';
 
 export declare interface TrideSceneOptions {
-    /** `/filament/filament.js` by default (its `.wasm` next to it). */
+    /** `/filament/filament.js` by default, its `.wasm` next to it. */
     readonly filamentScriptUrl?: string | undefined;
     /** Where the runtime `.wasm` (the full build) is served; default = next to the JavaScript. */
     readonly runtimeWasm?: ScenePlayerOptions['runtimeWasm'];
@@ -2777,6 +2086,8 @@ export declare type Unsubscribe = () => void;
 declare type Unsubscribe_2 = () => void;
 
 declare type View = FilamentNs.View;
+
+/* Excluded from this release type: ViewLeader */
 
 declare interface VignetteOptions {
     enabled?: boolean;

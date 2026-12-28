@@ -1,4 +1,4 @@
-# Tride Web — Tride 0.25.1
+# Tride Web — Tride 0.26.0
 
 Plays Tride scenes (`.trd`) in a web page: `<tride-scene>` is one HTML tag on top of the Tride runtime
 (WASM) and the Filament renderer (WebGL2) — the same player that draws the Tride Editor viewport. A scene
@@ -15,7 +15,7 @@ what changed — `CHANGELOG.md`.
 
 | | |
 |---|---|
-| npmjs.com | The npm package `@trideapp/web` 0.25.1: the module, the runtime's WASM (full and lite), Filament, the environments — `npm install @trideapp/web`, no account or token |
+| npmjs.com | The npm package `@trideapp/web` 0.26.0: the module, the runtime's WASM (full and lite), Filament, the environments — `npm install @trideapp/web`, no account or token |
 | Releases | The same package as a `.tgz` file |
 | GitHub Packages | The same package in the npm registry of this repository — with a GitHub token |
 | `index.html`, `embed.html` | A ready static site — the pages below |
@@ -46,10 +46,10 @@ Install it from npm — no account, no token, no `.npmrc`:
 npm install @trideapp/web
 ```
 
-Or take `trideapp-web-0.25.1.tgz` from Releases — the same file — and install it:
+Or take `trideapp-web-0.26.0.tgz` from Releases — the same file — and install it:
 
 ```bash
-npm install ./trideapp-web-0.25.1.tgz
+npm install ./trideapp-web-0.26.0.tgz
 ```
 
 Or by name from GitHub Packages: npm asks it for a token even for a public package — a GitHub token
@@ -61,7 +61,7 @@ Or by name from GitHub Packages: npm asks it for a token even for a public packa
 ```
 
 ```bash
-npm install @trideapp/web@0.25.1
+npm install @trideapp/web@0.26.0
 ```
 
 Serve `filament/` and `ibl/` from the package (`node_modules/@trideapp/web/`) as static files of the
@@ -80,6 +80,14 @@ site and import the module:
 ```
 
 Without a bundler — the same files from the site: `<script type="module" src="/tride-web/tride-web.js"></script>`.
+
+**Updating.** The package and the `filament/` folder your site serves are one version: with every update copy
+`filament/` again, `filament.js` and `filament.wasm` together. A module takes only the files it was released
+with: with others no scene opens, `tride-error` and the console say that `filament.js` is from another version
+of Tride (or that the two files are from different versions, or that `filament.js` failed to start), and a
+visitor sees your `error-fallback`. If browsers or a CDN keep these files for long, serve each release under a
+path of its own (say `/filament-0.26.0/filament.js` in `filament-src`), so that a returning visitor never
+mixes two versions.
 
 **Bundlers and servers.**
 
@@ -140,7 +148,9 @@ Methods: `setInput(name, value)`, `trigger(name)`, `availableBindings()`, `play(
 in order, just before `tride-ready` (one the scene refuses is then a `tride-problem`; from `tride-ready` on, a
 refusal throws); `advance` cannot wait and returns `null` while there is no scene.
 
-**Order of calls and the first frame.** Add the event listeners before setting `src`: the scene's first
+**Order of calls and the first frame.** A scene appears whole: until its pictures and materials are in, 10 s at
+most, the canvas keeps what it showed before, and the scene's time starts with its first frame shown. Add the
+event listeners before setting `src`: the scene's first
 step runs its initial states' on-enter actions, and their `tride-event` / `tride-state` come with it. When
 the scene is loaded the tag writes the `inputs` attribute, then the `setInput` / `trigger` calls made
 before ready, in order, then fires `tride-load` and `tride-ready`, and only then starts the clock
@@ -193,23 +203,18 @@ Android.
 
 Events (they bubble): `tride-load` (the scene is loaded), `tride-ready`, `tride-error` (`detail.error`),
 `tride-event` (a scene event, `detail.name`), `tride-state` (`detail` = `{layerId, from, to}`),
-`tride-problem` (`detail` = `{pointer, code, message}`), `tride-play`, `tride-pause`, `image.<input>`
+`tride-problem` (`detail` = `{pointer, code, message}`), `tride-play`, `tride-pause`, `tride-context-lost`
+and `tride-context-restored` (see "When the browser takes the GPU away"), `image.<input>`
 (see "Pictures from the page"), `tride-input` (`detail` = `{name, value, previous}`, with `observe-inputs`;
 see "Hearing an input change").
 
-A node material the scene cannot draw as saved is drawn plainly and fires `tride-problem` once, on
-pointer `/materialOverrides/<material>`. With `material.package-missing`, `material.package-stale`,
-`material.package-version` or `material.package-refused` the scene's compiled material is missing,
-out of date or for another renderer: open the scene in the Tride editor of this release and export it
-again. With `material.package-renderer-refused` the scene is fine but this page's renderer could not load
-the material: serve the `filament.js` and `filament.wasm` that ship with this `@trideapp/web`.
+What the scene meets while it plays comes as `tride-problem`, each problem once a load; `code` names it (see
+"Problem codes").
 
 `tride-error` and `tride-problem` are cancelable. One that no handler cancels is also written to the
 console (`console.error` for a failed load, `console.warn` once per problem and load), like an uncaught
 error — so a page that has not subscribed yet still sees why the tag is empty. A page that shows them
-itself calls `event.preventDefault()`. If the browser takes the WebGL context away from a running scene
-(a GPU reset, a background tab on a phone) the tag ends in `tride-error` and `error-fallback`;
-`reload()` starts it again.
+itself calls `event.preventDefault()`.
 
 ```js
 const el = document.querySelector('tride-scene');
@@ -231,10 +236,64 @@ another `load`, after `dispose`). A handler given to `onEvent`,
 `await TrideScene.buildInfo()`: `version` (the release), `commit`, `formatVersion` (the `.trd` format);
 attach it to a bug report.
 
+## Problem codes
+
+`code` of a `tride-problem` (and of `onProblem` on `TrideScene`) names the problem, the same on iOS and Android
+where they share it; compare codes, not messages: the words may change between releases.
+
+| `code` | What | `pointer` |
+|---|---|---|
+| `material.package-missing`, `material.package-stale`, `material.package-version`, `material.package-refused` | a node material the scene cannot draw as saved is drawn plainly: open the scene in the Tride editor of this release and export it again | `/materialOverrides/<material>` |
+| `material.picture-refused` | a picture a node material samples is larger than 4096 px on a side, missing from the scene or not a PNG or JPEG: the material is drawn plainly; open the scene in the Tride editor of this release, which makes a large one smaller, and export it again | `/materialOverrides/<material>` |
+| `material.package-renderer-refused` | this page's renderer could not load the scene's compiled material, or it did not come within 10 s, or a picture of it is larger than the device's textures: the material is drawn plainly. One that comes late takes its own look by itself | `/materialOverrides/<material>` |
+| `material.glass-simplified` | a material is glass (transmission, volume, index of refraction) on an object whose look draws no glass: it is drawn without it | `/materialOverrides/<material>` |
+| `host` | the scene is drawn only in part, without a picture or an environment map, say | `partialDraw` |
+| `host` | something the page did that the tag or the scene could not take: an attribute, a call, a handler that threw | the attribute, the input or the handler |
+| `scene.first-frame-stalled` | the scene did not come whole in 10 s: it shows what came of it and draws the rest when it comes | `frameExecutor` |
+| `runtime` | on `frameExecutor`: the scene is not drawn any more, the renderer refused a part of its data twice, the second time after a new start; the canvas keeps its last picture until the next `src` or `reload()`. Elsewhere: a step or a call of the runtime failed | `frameExecutor`, or what failed |
+| `renderer.program-refused` | the browser refused a shader of the playing scene twice: the loop stops, `play()` goes on without what that shader draws, and the next `load` is refused with the same words, so create another `TrideScene`. `TrideScene` only; the tag ends in `tride-error` instead, and `reload()` starts it again | `<renderer>` |
+| `diagnostic` | an expression or a binding the scene could not evaluate | its address |
+| `environment.map-without-diffuse` | an environment map without its own diffuse light: the light is taken from the map approximately | `/environments` |
+| `environment.light-not-built`, `environment.sky-not-drawn` | the environment's light or the sky could not be built: the light before it stays, the sky is not drawn | `/environments` |
+| `view.grading-not-built`, `view.pixelation-not-built` | the colour grading or the pixelation could not be built: the frame is drawn without it | `/render_settings` |
+| `text.missing-glyphs` | characters of a text input are missing from the font: drawn as the font's own placeholder | `text.<input>` |
+| `audio`, `image` | a sound or a picture of the page that could not be read | `audio.<input>`, `image.<input>` |
+| `camera.unknown` | the scene asks for a camera it does not have | `/scene/active_camera` |
+| `filament.cut` | a fault of the player itself: please report it | a name inside it |
+| `core.notice` | a notice of the runtime (a file from a newer format, a setting not drawn yet, a change that cannot be shown); the console has it already | `core` |
+
+## When the browser takes the GPU away
+
+A browser takes the WebGL context away from a page when its GPU process stops or the page holds too many
+contexts (a background tab on a phone, say), and may give it back later. The scene's states, values and time are
+not on the GPU and stay:
+
+- `tride-context-lost` fires, the loop stops, the picture stands. The status stays, and `setInput()` and
+  `trigger()` still reach the scene.
+- When the context comes back the scene is drawn again from where it stood, `tride-context-restored` fires and
+  the loop goes on if it ran. The browser decides whether that happens; `reload()` starts the scene from its
+  beginning on a fresh canvas without waiting.
+- A context lost while the scene still loads ends the load: `tride-error` with the reason and `error-fallback`.
+  `reload()` loads it again.
+
+On `TrideScene` the page passes the browser's two events on, and `load()` rejects when the context goes before
+the load is over:
+
+```js
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); scene.contextLost(); });
+canvas.addEventListener('webglcontextrestored', async () => { if (await scene.contextRestored()) scene.play(); });
+```
+
+## Two copies on a page
+
+One Filament runs on a page. Two bundles that each bring this package share it when both are of the same version,
+whichever starts first. A copy placed on a page where another version, or other code, already runs Filament does
+not load and says why in `tride-error`; what was there first plays on. Update the bundles of a page together.
+
 ## Two runtimes
 
 The package ships the runtime twice, side by side: `tride_runtime_api_bg.wasm` (full) and
-`tride_runtime_api_lite_bg.wasm` — the same runtime without text layout, 17 % less to download. One
+`tride_runtime_api_lite_bg.wasm` — the same runtime without text layout, about 14 % less to download. One
 JavaScript file boots either. `<tride-scene>` picks by itself and the page does nothing:
 
 - the scene file (one request) and Filament start downloading at once; once the scene file is in,
@@ -341,7 +400,14 @@ scene.setRenderSize(null);                              // back to the CSS box �
   the renderer asked to skip this one (of 300 `tick` calls in one task, 2 paint). `renderNow({ neverSkip:
   true })` paints it all the same, so `tick(dt) || renderNow({ neverSkip: true })` advances a loaded scene
   and paints it exactly once. With `neverSkip` the answer is `false` only when there is nothing to draw on:
-  no scene loaded, the WebGL context lost, the scene disposed.
+  no scene loaded, the WebGL context lost, the scene disposed. A `tick` with no other after it is painted by
+  itself two animation frames later, so a page that takes one step sees what it changed; `advance(script)`
+  paints at once.
+- **A still picture settles.** Screen-space reflections and temporal anti-aliasing read the frames painted
+  before. After a change a scene with either paints a few frames more, though nothing moves: nine for the
+  reflections, usually twenty-five to thirty-one for the anti-aliasing (120 at most). `tick` answers `true` for
+  each of them, and `renderNow()` counts as a change. A frame session paints them inside its first `step` or
+  `redraw`, which therefore takes longer; with `temporalEffects: true` it does not.
 - **Reading the frame.** A browser clears the drawing buffer once it has shown the frame, so by default
   **read the frame in the task that painted it** (`drawImage`, `createImageBitmap`, `new VideoFrame(canvas)`);
   in a later task the canvas reads blank. To read it later, create the scene with
@@ -507,7 +573,8 @@ el.setImagePixels('photo', context.getImageData(0, 0, 160, 80));
 - **In this call.** `setImagePixels` returns nothing and waits for nothing. The bytes are copied, so the
   page may write on in its buffer at once. The input is `loaded` at once (never `loading`), and one
   `image.<input>` event follows each call.
-- **When it is on screen.** In the frame of the next `tick` of 1/60 s or longer, or of `tick(0)`. The scene
+- **When it is on screen.** In the frame of the next `tick` of 1/60 s or longer, or of `tick(0)` (right after
+  `load` the GPU may still be busy: two animation frames later then). The scene
   takes the page's input at its 60 steps a second, so a loop that ticks faster shows the picture one or
   two ticks later; `renderNow()` alone moves no time and does not show it. In a frame session `step` is
   that tick.
@@ -557,14 +624,16 @@ as the canvas holds them.
 - On Windows, browsers compile shaders for Direct3D 11, so the first open of a scene takes longer
   there: a scene with a few node materials is ready in ~9 s in Edge with an empty shader cache; later opens use the browser's
   cache.
-- Before the first frame the page downloads ~4.1 MB gzipped for a scene without text (the lite runtime
-  ~2.2 of it) and ~4.6 MB for a scene with text (the full runtime ~2.7), the player's JS and Filament
-  included; with brotli ~2.8 / ~3.1 MB. A scene adds its own size, often most of it the compiled shaders of
+- Before the first frame the page downloads ~4.2 MB gzipped for a scene without text (the lite runtime
+  ~2.9 of it) and ~4.7 MB for a scene with text (the full runtime ~3.3), the player's JS and Filament
+  included; with brotli ~2.9 / ~3.3 MB. A scene adds its own size, often most of it the compiled shaders of
   its node materials (~2 MB for a scene with several). A server with gzip / brotli for `.wasm`, `.js` and `.trd` makes the first load
   noticeably faster.
 - A scene saved by Tride 0.17 or later does not open in a 0.16.x player ("newer format": update
   Tride): the scene's environments are stored as a list since 0.17. Scenes of 0.16 and earlier open
   in 0.17 with the look they had.
+- From 0.26 a picture in a scene file larger than 4096 px on a side is not drawn (`setImage` scales its own).
+  The editor of 0.26 makes such a picture smaller when the scene is opened: open it there and export it again.
 - A scene opens in the player of the same release and newer. In an older player, a scene from a newer
   editor that uses something the player does not know does not open ("newer format": update Tride); any
   other scene from a newer editor opens with a warning that part of it may not show. Take the editor from
